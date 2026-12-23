@@ -10,4 +10,6 @@ One function beside it: `api/active-users.mjs` reads UKit's active users for the
 
 To look at it locally: `python3 -m http.server`, then open http://localhost:8000 (the function does not run there: the written figure shows).
 
+The same site also runs on Cloudflare (`wrangler.jsonc`, `cloudflare/`): `wrangler deploy` builds `dist/` from an allow list in `cloudflare/build.sh`, so a new public file or folder has to be named there. `wrangler dev` runs it locally, function included.
+
 The previous version of the site (Next.js, bento grid) is kept at the tag `v1-bento`.

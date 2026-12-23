@@ -1,0 +1,3 @@
+# The workers.dev test address stays out of search engines; an attached domain is not concerned.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
