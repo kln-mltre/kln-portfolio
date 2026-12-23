@@ -1,0 +1,15 @@
+// The previous version of the portfolio, kept online. Build before deploying:
+// npm run build, then wrangler deploy.
+{
+  "name": "kln-portfolio-v1",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "out",
+    "not_found_handling": "404-page",
+  },
+  "routes": [
+    { "pattern": "v1.kylianmalartre.com", "custom_domain": true },
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+}
