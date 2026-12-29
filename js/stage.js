@@ -93,8 +93,11 @@ export function initStage({ acts, still, reduced, mono }) {
   // follows the same switch.
   const wide = window.matchMedia('(min-width: 900px)');
   // travel: how many screens the phone's act is pinned for.
-  const fit = { wide: false, viewW: 1, phone: 1, travel: 2.8 };
+  const fit = { wide: false, keys: PHONE_KEYS.narrow, viewW: 1, phone: 1, travel: 2.8 };
   const first = document.getElementById('ukit');
+  const words = first.querySelector('.act__col');
+  const lead = first.querySelector('.chapter--lead');
+  const facts = first.querySelector('.chapter--facts');
   const resize = () => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -110,6 +113,19 @@ export function initStage({ acts, still, reduced, mono }) {
     fit.phone = fit.wide
       ? Math.min((VIEW_H * 0.76) / PHONE_HEIGHT, (fit.viewW * 0.25) / PHONE_WIDTH)
       : Math.min((VIEW_H * 0.56) / PHONE_HEIGHT, (fit.viewW * 0.64) / PHONE_WIDTH);
+    fit.keys = PHONE_KEYS[!fit.wide ? 'narrow' : width < 1280 ? 'tight' : 'wide'];
+    if (!fit.wide) {
+      // On a short screen the whole phone ran into the words under it, at both ends of the act:
+      // it moves up, and draws in once it is near the top of the frame.
+      const half = (fit.phone * PHONE_HEIGHT * 1.03) / VIEW_H / 2;
+      const above = (shot, el) => {
+        const foot = (words.offsetTop + el.offsetTop - 20) / height;
+        const zoom = Math.min(shot.zoom, (foot - 0.09) / 2 / half);
+        return { ...shot, zoom, fy: Math.min(shot.fy, foot - half * zoom) };
+      };
+      const [opening, ...shots] = fit.keys;
+      fit.keys = [above(opening, lead), ...shots.slice(0, -1), above(shots.at(-1), facts)];
+    }
     dirty = true;
   };
 
@@ -139,7 +155,7 @@ export function initStage({ acts, still, reduced, mono }) {
     // ends and is at the pace of the scroll a little after.
     const exit = Math.min(released(v <= 1 ? (v - 1) * fit.travel : v - 1, RELEASE), 1);
     const float = reduced || still ? 0 : Math.sin(time * PHONE_FLOAT[1]) * PHONE_FLOAT[0];
-    const keys = PHONE_KEYS[fit.wide ? 'wide' : 'narrow'];
+    const { keys } = fit;
     const look = reduced ? keys[0] : along(keys, t);
     // Enters showing its back and turns to face the reader; leaves upward, turning away.
     g.rotation.set(lerp(0.55, 0.12, enter) - exit * 0.5, reduced ? -0.3 : lerp(-2.9, look.ry, enter) + exit * 1.7, reduced ? 0 : float * 1.5);

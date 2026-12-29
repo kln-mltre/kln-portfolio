@@ -64,7 +64,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 40%;
+  /* No taller on a tablet: the words are not, and it put out the marks above them. */
+  height: min(40%, 340px);
   z-index: -1;
   background: linear-gradient(to bottom, rgba(11, 11, 10, 0) 0%, rgba(11, 11, 10, 0.93) 32%, var(--night) 50%);
 }
@@ -163,14 +164,16 @@
 
   /* UKit: the title at the foot, cut by the left edge and the frame; the phone right of centre,
      clear of its last letter (in the close-ups too); the standfirst a step in from the left,
-     high; the facts under it, a step further in; the link alone at the foot on the right. */
+     high; the facts under it, a step further in; the link alone at the foot on the right, in
+     what a close-up leaves beside the phone: its edge comes to 83vw, or to 66vw + 25vh where
+     the height of the screen sets its size (js/stage.js, js/shots.js). */
   .act--phone { --title: 38vw; }
   .act--phone .act__title { top: auto; bottom: -6svh; left: calc(var(--pad) - 5.5vw); }
   .acts.is-live .act--phone .chapter--lead { left: calc(var(--pad) + var(--step)); top: 16svh; width: calc(3.4 * var(--step)); }
   .acts.is-live .act--phone .chapter--facts { left: calc(var(--pad) + 2 * var(--step)); top: 39svh; width: calc(2.7 * var(--step)); }
-  .acts.is-live .act--phone :is(.act__progress, .row) { right: var(--pad); width: var(--w3); }
+  .acts.is-live .act--phone :is(.act__progress, .row) { right: var(--pad); width: min(var(--w3), max(17vw, 34vw - 25vh) - var(--pad) - 20px); }
   .acts.is-live .act--phone .act__progress { bottom: calc(3svh + 51px); }
-  .acts.is-live .act--phone .row { bottom: 3svh; }
+  .acts.is-live .act--phone .row { bottom: 3svh; font-size: clamp(17px, 1.38vw, 23px); }
 
   /* The test and KLNOS: the same grammar, on a drawing. The chapter being read is on the first
      line, the facts take its place once they have all been read, and the caption of the drawing
@@ -219,6 +222,15 @@
   :is(.act--test, .act--brain) .chapter h3 { font-size: 38px; }
   :is(.act--test, .act--brain) .chapter p { font-size: 17px; }
   .acts.is-live :is(.act--test, .act--brain) :is(.act__progress, .row) { width: calc(3 * var(--step)); }
+}
+/* Here the phone ends above the link (js/shots.js), which has its columns back. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .acts.is-live .act--phone :is(.act__progress, .row) { width: var(--w3); }
+  .acts.is-live .act--phone .row { font-size: clamp(18px, 2vw, 23px); white-space: nowrap; }
+}
+/* Just above 900 px the standfirsts ran to five lines, onto the facts. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .acts.is-live :is(.act--phone, .act--brain) .chapter--lead p { font-size: 24px; }
 }
 /* Shorter still: only the standfirst of KLNOS fits over the chapter being read. */
 @media (min-width: 900px) and (max-height: 719px) {

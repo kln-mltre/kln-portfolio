@@ -32,6 +32,15 @@ export const PHONE_KEYS = {
     { at: 0.79, zoom: 1.3, u: 0.5, v: 0.42, fx: 0.64, fy: 0.47, ry: -0.1 },
     { at: 1, zoom: 1, u: 0.5, v: 0.5, fx: 0.64, fy: 0.5, ry: 0.3 },
   ],
+  // Under 1280 px nothing is left beside a close-up for the link at the foot: the camera stays
+  // further back, and the phone ends above it.
+  tight: [
+    { at: 0, zoom: 1, u: 0.5, v: 0.5, fx: 0.64, fy: 0.46, ry: -0.36 },
+    { at: 0.21, zoom: 1.08, u: 0.5, v: 0.5, fx: 0.64, fy: 0.45, ry: -0.14 },
+    { at: 0.515, zoom: 1.08, u: 0.5, v: 0.5, fx: 0.66, fy: 0.45, ry: 0.1 },
+    { at: 0.79, zoom: 1.08, u: 0.5, v: 0.5, fx: 0.64, fy: 0.45, ry: -0.1 },
+    { at: 1, zoom: 1, u: 0.5, v: 0.5, fx: 0.64, fy: 0.46, ry: 0.3 },
+  ],
 };
 
 // A move that has to start and to end inside the act (a swipe of the screen): it leaves
