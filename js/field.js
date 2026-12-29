@@ -23,6 +23,11 @@ const CHANGE = 0.045;
 const DRIFT = 0.012;
 const DRIFT_PACE = 0.0005;
 const QUARTER_PIXEL = 0.25;
+// How far the marks reach from the middle of the field, to the side (wide) and down (narrow), in
+// parts of its size; and what they keep clear of: the caption up the right-hand edge, the words.
+const REACH = { side: 1.24, foot: 0.8 };
+const CAPTION = 42;
+const CLEAR = 12;
 const PAPER = '244, 241, 234';
 const RED = '210, 27, 16';
 const TAU = Math.PI * 2;
@@ -113,8 +118,11 @@ export function initField({ acts, still, reduced }) {
   const discs = { red: disc(RED), paper: disc(PAPER) };
 
   const wide = window.matchMedia('(min-width: 900px)');
-  const geo = { cx: 0, cy: 0, r: 100, dpr: 1, wide: false };
+  const geo = { cx: 0, cy: 0, r: 100, open: { cy: 0, r: 100 }, dpr: 1, wide: false };
   let plane = null;
+  const words = act.querySelector('.act__col');
+  const lead = act.querySelector('.chapter--lead');
+  const leadEnd = Number(lead.dataset.at.split(',')[1]);
   const state = { v: -1 };
   let dirty = true;
 
@@ -136,7 +144,14 @@ export function initField({ acts, still, reduced }) {
     const flat = !geo.wide && w > h;
     geo.cx = w * (geo.wide ? 0.66 : flat ? 0.75 : 0.5);
     geo.cy = geo.wide ? h * 0.72 : flat ? h * 0.52 : head + room * 0.42;
-    geo.r = geo.wide ? Math.min(w * 0.258, h * 0.5) : flat ? Math.min(w * 0.22, h * 0.54) : Math.min(w * 0.48, room / 1.25);
+    geo.r = geo.wide ? Math.min((w * 0.34 - CAPTION) / REACH.side, h * 0.5) : flat ? Math.min(w * 0.22, h * 0.54) : Math.min(w * 0.48, room / 1.25);
+    // The opening words stand higher than the chapters: on a short screen the field is first
+    // seen a little smaller and higher, clear of them, and takes its place once they are read.
+    geo.open = { cy: geo.cy, r: geo.r };
+    if (!geo.wide && !flat) {
+      const over = geo.cy + REACH.foot * geo.r - (words.offsetTop + lead.offsetTop - CLEAR);
+      if (over > 0) geo.open = { cy: geo.cy - over / 2, r: geo.r - over / 2 / REACH.foot };
+    }
     dirty = true;
   };
 
@@ -164,6 +179,8 @@ export function initField({ acts, still, reduced }) {
     const scale = 1.7 / Math.max(plane.columns, plane.rows);
     const stretch = geo.wide ? 1.28 : 1;
     const drift = reduced || still ? 0 : DRIFT;
+    const settled = easeInOut(span(v, leadEnd, leadEnd + CHANGE * 2));
+    const [cy, r] = [lerp(geo.open.cy, geo.cy, settled), lerp(geo.open.r, geo.r, settled)];
 
     const placed = plane.marks.map((mark) => {
       // Out of focus: 1 while the setup being read misses the mark, 0 once it is followed. Each
@@ -185,7 +202,7 @@ export function initField({ acts, still, reduced }) {
       const up = py * cosL - height * sinL;
       const away = -py * sinL - height * cosL;
       const near = CAMERA / (CAMERA + away);
-      return { mark, off, there, near, x: geo.cx + px * near * geo.r, y: geo.cy + up * near * geo.r };
+      return { mark, off, there, near, x: geo.cx + px * near * r, y: cy + up * near * r };
     });
 
     // The sharp marks first, then the discs in front of them, their light adding up.
@@ -201,7 +218,7 @@ export function initField({ acts, still, reduced }) {
     placed.forEach(({ mark, off, there, near, x, y }) => {
       if (off < 0.01 || there < 0.01) return;
       // The narrower the disc, the brighter: the same light on less of the frame.
-      const radius = Math.max(mark.disc * off * near * near * geo.r, 3);
+      const radius = Math.max(mark.disc * off * near * near * r, 3);
       ctx.globalAlpha = Math.min(there * appear * Math.min(off * 4, 1) * lerp(0.85, 0.44, off), 1);
       ctx.drawImage(discs.red, x - radius, y - radius, radius * 2, radius * 2);
     });
