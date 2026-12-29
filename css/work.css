@@ -104,6 +104,12 @@
 .chapter--facts .facts > div { display: block; padding: 7px 0 8px; }
 .chapter--facts .facts > div:nth-child(-n + 2) { border-top: 0; padding-top: 0; }
 .chapter--facts .facts dt { font-size: 12.5px; }
+/* The facts of UKit stand higher than its chapters: on a short screen the phone, still drawing
+   back, showed between them. It goes out above them, as it does above the other words. */
+@media (max-width: 899px) {
+  .acts.is-live .act--phone .chapter--facts { position: relative; }
+  .acts.is-live .act--phone .chapter--facts::before { content: ''; position: absolute; inset: -44px calc(-1 * var(--pad)) 0; z-index: -1; background: linear-gradient(to bottom, rgba(11, 11, 10, 0), rgba(11, 11, 10, 0.93) 36px, var(--night) 44px); }
+}
 
 /* How far through the act the scroll is: a rule that fills. */
 .act__progress { position: relative; height: 1px; margin-top: 16px; background: rgba(244, 241, 234, 0.28); }
@@ -173,7 +179,7 @@
   .acts.is-live .act--phone .chapter--facts { left: calc(var(--pad) + 2 * var(--step)); top: 39svh; width: calc(2.7 * var(--step)); }
   .acts.is-live .act--phone :is(.act__progress, .row) { right: var(--pad); width: min(var(--w3), max(17vw, 34vw - 25vh) - var(--pad) - 20px); }
   .acts.is-live .act--phone .act__progress { bottom: calc(3svh + 51px); }
-  .acts.is-live .act--phone .row { bottom: 3svh; font-size: clamp(17px, 1.38vw, 23px); }
+  .acts.is-live .act--phone .row { bottom: 3svh; gap: 8px; font-size: clamp(17px, 1.38vw, 23px); white-space: nowrap; }
 
   /* The test and KLNOS: the same grammar, on a drawing. The chapter being read is on the first
      line, the facts take its place once they have all been read, and the caption of the drawing
@@ -226,7 +232,7 @@
 /* Here the phone ends above the link (js/shots.js), which has its columns back. */
 @media (min-width: 900px) and (max-width: 1279px) {
   .acts.is-live .act--phone :is(.act__progress, .row) { width: var(--w3); }
-  .acts.is-live .act--phone .row { font-size: clamp(18px, 2vw, 23px); white-space: nowrap; }
+  .acts.is-live .act--phone .row { font-size: clamp(18px, 2vw, 23px); }
 }
 /* Just above 900 px the standfirsts ran to five lines, onto the facts. */
 @media (min-width: 900px) and (max-width: 1023px) {
