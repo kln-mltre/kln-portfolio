@@ -52,30 +52,28 @@ export function createFinder(first) {
   };
 
   return {
-    // pieces: [{ quad, p, text, side, reach }]. quad: four corners in canvas pixels (top left,
-    // top right, bottom right, bottom left). p: 0 nothing, up to 1 locked. text and side ('left'
-    // or 'right'): the sentence to set beside the object, or no text on a narrow screen. reach:
-    // where the object ends on that side; the sentence is set clear of it, never over the screen.
+    // pieces: [{ quad, p, text, reach }]. quad: four corners in canvas pixels (top left, top
+    // right, bottom right, bottom left). p: 0 nothing, up to 1 locked. text: the sentence to set
+    // to the right of the object, or no text on a narrow screen. reach: where the object ends on
+    // that side; the sentence is set clear of it, never over the screen.
     draw(pieces) {
       // What this frame shows: one tick and one sentence per piece being named.
       const marks = [];
       const measure = bands[0].ctx;
       measure.font = `17px ${FONT}`;
-      pieces.forEach(({ quad, p, text, side, reach }) => {
+      pieces.forEach(({ quad, p, text, reach }) => {
         if (!text) return;
         // The sentence, level with the middle of the piece, a tick away from it.
         const named = Math.min(Math.max((p - 0.62) / 0.38, 0), 1);
         if (named <= 0) return;
         const cy = (quad[0][1] + quad[1][1] + quad[2][1] + quad[3][1]) / 4;
-        const right = side !== 'left';
-        const edge = right ? Math.max(quad[1][0], quad[2][0]) : Math.min(quad[0][0], quad[3][0]);
         // One level tick, from the piece to just past the edge of the object.
-        const from = edge + (right ? 8 : -8);
-        const end = right ? Math.max(reach + 16, from + 26) : Math.min(reach - 16, from - 26);
-        const x = end + (right ? 12 : -12);
+        const from = Math.max(quad[1][0], quad[2][0]) + 8;
+        const end = Math.max(reach + 16, from + 26);
+        const x = end + 12;
         // The sentence stays inside the frame, clear of the shot readout set along its right edge.
-        const room = right ? first.clientWidth - MARGIN - x : x - MARGIN;
-        marks.push({ cy, from, tip: from + (end - from) * named, named, right, x, lines: wrap(measure, text, Math.min(172, room)) });
+        const room = first.clientWidth - MARGIN - x;
+        marks.push({ cy, from, tip: from + (end - from) * named, named, x, lines: wrap(measure, text, Math.min(172, room)) });
       });
 
       bands.forEach((band, index) => {
@@ -88,7 +86,7 @@ export function createFinder(first) {
         // The band sits on a whole device pixel, so that a sentence lands on the same fraction
         // of a pixel as it did on the full canvas, and is drawn the same.
         const top = Math.floor((mark.cy - BAND / 2) * dpr) / dpr;
-        const { cy, from, tip, named, right, x, lines } = mark;
+        const { cy, from, tip, named, x, lines } = mark;
         const sign = `${top} ${cy} ${from} ${tip} ${named.toFixed(3)} ${x} ${lines.join('|')}`;
         if (sign === band.shown) return;
         band.shown = sign;
@@ -102,7 +100,7 @@ export function createFinder(first) {
         ctx.lineTo(tip, cy);
         stroke(ctx, 1, named * 0.9);
         ctx.font = `17px ${FONT}`;
-        ctx.textAlign = right ? 'left' : 'right';
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         lines.forEach((line, i) => {
           const y = cy + (i - (lines.length - 1) / 2) * 21;

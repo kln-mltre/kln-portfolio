@@ -64,7 +64,7 @@ function initCounter() {
 
 // UKit's active users, counted live by api/active-users.mjs (in hundreds, as the page writes
 // them). Asked once; every place marked data-active-users follows. Without an answer the figure
-// written in the page stays: it is the same count, taken by hand on 15 November 2026.
+// written in the page stays: it is the same count, taken by hand on 29 December 2026.
 // The count can be inflated by anyone (an app's devices register themselves): a figure that has
 // halved or more than doubled since it was written is not believed, and the written one stays.
 const BELIEVED = [0.5, 2];

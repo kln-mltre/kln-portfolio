@@ -95,7 +95,7 @@
 .cover__foot { position: relative; z-index: 5; margin-top: auto; padding: 0 var(--pad) 20px; }
 .cover__foot [data-in] { opacity: var(--k); translate: 0 calc((1 - var(--k)) * 10px); }
 .js .cover:not(.is-arrived) .cover__foot [data-in] { filter: blur(calc((1 - var(--k)) * 5px)); }
-.cover__line { max-width: 31ch; font-size: 19px; }
+.cover__line { max-width: 31ch; font-size: 19px; text-wrap: balance; }
 .cover__proofs { margin-top: 16px; }
 .cover__proofs .row { padding: 10px 0 12px; font-size: 20px; }
 .bar[data-in] { opacity: var(--k); }

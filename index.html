@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kylian Malartre, a studio of one</title>
-<meta name="description" content="Kylian Malartre designs, builds and secures products: one person, working like a team. UKit, 2,100+ active users. tlperf.com, live.">
+<title>Kylian Malartre, a tested system for AI agents</title>
+<meta name="description" content="I build apps with AI agents, and I measure how well they follow my rules: 94% on eight unseen tasks, against 73% for Claude with no setup.">
 <meta name="theme-color" content="#0b0b0a">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="canonical" href="https://www.kylianmalartre.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.kylianmalartre.com/">
-<meta property="og:title" content="Kylian Malartre, a studio of one">
-<meta property="og:description" content="Kylian Malartre designs, builds and secures products: one person, working like a team.">
+<meta property="og:title" content="Kylian Malartre, a tested system for AI agents">
+<meta property="og:description" content="I build apps with AI agents, and I measure how well they follow my rules: 94% on eight unseen tasks, against 73% for Claude with no setup.">
 <meta property="og:image" content="https://www.kylianmalartre.com/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -36,8 +36,9 @@
 <header class="bar" id="bar" data-in>
   <a class="bar__name" href="#top">Kylian Malartre</a>
   <nav class="bar__nav" aria-label="Sections">
-    <a href="#work" data-section="work">Work</a>,
+    <a href="#test" data-section="test">Test</a>,
     <a href="#system" data-section="system">System</a>,
+    <a href="#work" data-section="work">Work</a>,
     <a href="#services" data-section="services">Services</a>,
     <a href="#about" data-section="about">About</a>
   </nav>
@@ -58,130 +59,161 @@
   <div class="cover__veil"></div>
   <p class="credit cover__credit" data-in>Trocadéro, Paris, 26 July 2026, at night. In frame: the Eiffel Tower, 48.8583° N, 2.2945° E.</p>
   <div class="cover__foot">
-    <p class="cover__line" data-in>I design, build and secure products: one person, working like a team.</p>
+    <p class="cover__line" data-in>I build apps with AI agents, and I measure how well they follow my rules.</p>
     <nav class="cover__proofs" aria-label="Proof">
-      <a class="row" data-in href="#ukit"><span data-active-users>UKit, 2,100+ active users</span><span class="row__arrow">→</span></a>
-      <a class="row" data-in href="#tlperf"><span>tlperf.com, live</span><span class="row__arrow">→</span></a>
-      <a class="row" data-in href="#klnos"><span>KLNOS, the system behind</span><span class="row__arrow">→</span></a>
+      <a class="row" data-in href="#trial"><span>94% of my rules followed</span><span class="row__arrow">→</span></a>
+      <a class="row" data-in href="#klnos"><span>The system behind it</span><span class="row__arrow">→</span></a>
+      <a class="row" data-in href="#work"><span data-active-users>UKit, 1,900+ active users</span><span class="row__arrow">→</span></a>
     </nav>
   </div>
 </section>
 
 <main class="pages">
 
-  <section class="count block" id="numbers">
-    <div class="label"><h2>In numbers</h2><span>Checked in November 2026</span></div>
-    <div class="count__grid">
-      <div class="count__figure display" aria-label="2,100+">
-        <span class="count__digits" aria-hidden="true">2,100</span><sup aria-hidden="true">+</sup>
+  <section id="test">
+    <div class="verdict block">
+      <div class="label"><h2>The test</h2><span>24 December 2026</span></div>
+      <p class="verdict__lead display display--long"><span>My old setup was hot air.</span> <span>I know because I tested it.</span></p>
+      <div class="verdict__grid">
+        <p class="verdict__text">This page used to present it: nine rules, three agents, five skills. I ran what grew out of it against Claude with no setup at all, on nineteen requests.</p>
+        <ul class="score">
+          <li><span class="score__figure display">6</span><span class="score__text">won</span></li>
+          <li><span class="score__figure display">6</span><span class="score__text">tied</span></li>
+          <li><span class="score__figure display">7</span><span class="score__text">lost</span></li>
+        </ul>
+        <p class="verdict__text verdict__text--turn">A tie, but slower, with four to five times as much text to process. So I rebuilt it, and changed the question: are my rules actually followed? One of them: never weaken a test to make it pass.</p>
       </div>
-      <p class="count__text">active users of UKit, the companion app for students in Bordeaux, counted over the last two weeks.</p>
     </div>
-    <ul class="tally">
-      <li><span class="tally__figure display">559</span><span class="tally__text">assertions on the database of KLNOS alone: access rules, constraints, expiry.</span></li>
-      <li><span class="tally__figure display">375</span><span class="tally__text">test files behind the same system, from unit to end‑to‑end.</span></li>
-      <li><span class="tally__figure display">262</span><span class="tally__text">decisions on record, so that none is made twice.</span></li>
-    </ul>
+
+    <div class="acts" id="trial-acts">
+      <article class="act act--test" id="trial">
+        <div class="act__back"><h2 class="act__title display" aria-label="94% of my rules followed"><span class="act__digits" aria-hidden="true">94</span><sup aria-hidden="true">%</sup></h2></div>
+        <div class="field-wrap" aria-hidden="true"><canvas class="field" id="field"></canvas></div>
+        <div class="act__front">
+          <div class="act__col">
+            <ol class="chapters">
+              <li class="chapter chapter--lead" data-at="-1,0.1"><p>One model, three setups, eight unseen tasks: how many of my rules does each one follow?</p><p class="chapter__gain act__key">One mark per check: sharp when my rule was followed, out of focus when it was missed.</p></li>
+              <li class="chapter" data-at="0.1,0.34" data-followed="98" data-checks="134"><h3>73%, no setup</h3><p>Claude on its own: 98 of 134 checks passed. 2 runs of 16 without a miss.</p></li>
+              <li class="chapter" data-at="0.34,0.56" data-followed="107" data-checks="126"><h3>85%, previous version</h3><p>107 of 126 checks passed. 4 runs of 15 without a miss.</p></li>
+              <li class="chapter" data-at="0.56,0.76" data-followed="118" data-checks="126"><h3>94%, today</h3><p>118 of 126 checks passed. 9 runs of 15 without a miss.</p></li>
+              <li class="chapter" data-at="0.76,0.92"><h3>No smarter</h3><p>Graded out of ten, the work itself gets 7.7 against 7.2 with no setup: too close to call, for twice the time. What changes is how many of my rules are followed.</p></li>
+              <li class="chapter chapter--facts" data-at="0.92,2">
+                <dl class="facts">
+                  <div><dt>Rules</dt><dd>My own</dd></div>
+                  <div><dt>Checks</dt><dd>Set before the runs</dd></div>
+                  <div><dt>Runs</dt><dd>15 or 16 per setup</dd></div>
+                  <div><dt>On a real day</dt><dd>84%, 30 messages</dd></div>
+                </dl>
+              </li>
+            </ol>
+            <div class="act__progress"></div>
+            <p class="credit act__plate">As many marks as there were checks. Where each one sits is drawn for this page.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="shelf block">
+      <div class="label"><h2>Ready‑made skills</h2><span>23 collections</span></div>
+      <div class="shelf__grid">
+        <ul class="shelf__steps">
+          <li><span class="shelf__figure display">12</span><span class="shelf__text">public instruction sheets for agents, written by others, that looked worth a study.</span></li>
+          <li><span class="shelf__figure display">3</span><span class="shelf__text">really tried, on very few runs: one narrow win, one draw, one loss. The other nine were ruled out on reading.</span></li>
+          <li><span class="shelf__figure display">0</span><span class="shelf__text">kept. None brought a clear gain, nor anything the model did not already know.</span></li>
+        </ul>
+        <p class="shelf__lead">A setup that was never compared with Claude on its own proves nothing. Mine was.</p>
+      </div>
+    </div>
   </section>
 
-  <section class="work acts" id="work">
-    <div class="stage-wrap" aria-hidden="true"><div class="stage-pin"><canvas class="stage" id="stage"></canvas><canvas class="finder" id="finder"></canvas></div></div>
-
-    <article class="act act--phone" id="ukit">
-      <div class="act__back"><h2 class="act__title display">UKit</h2></div>
-      <div class="act__front">
-        <figure class="act__still"><img src="img/ukit-screens.webp" width="4320" height="2337" alt="Four screens of the UKit app: its welcome page, timetable, campus and studies" loading="lazy"></figure>
-        <div class="act__col">
-          <ol class="chapters">
-            <li class="chapter chapter--lead" data-at="-1,0.1"><p>Your campus, in one app. The survival kit for students in Bordeaux.</p></li>
-            <li class="chapter" data-at="0.1,0.35"><h3>Timetable</h3>
-              <p class="callout" data-rect="1,0.041,0.304,0.954,0.462">Every class of the week, readable offline</p>
-              <p class="callout callout--more" data-rect="1,0.676,0.135,0.948,0.173">By day or by week</p></li>
-            <li class="chapter" data-at="0.35,0.67"><h3>Campus</h3>
-              <p class="callout" data-rect="2,0.041,0.19,0.889,0.501">Canteens nearby, and when they open</p>
-              <p class="callout callout--more" data-rect="2,0.041,0.592,0.889,0.866">Libraries, and how far they are</p></li>
-            <li class="chapter" data-at="0.67,0.88"><h3>Studies</h3>
-              <p class="callout" data-rect="3,0.046,0.265,0.954,0.452">Homework, mail and documents, at a glance</p>
-              <p class="callout callout--more" data-rect="3,0.046,0.646,0.954,0.712">The university portal, one tap away</p></li>
-            <li class="chapter chapter--facts" data-at="0.88,2">
-              <dl class="facts">
-                <div><dt>Platforms</dt><dd>iOS, Android</dd></div>
-                <div><dt>Built with</dt><dd>Expo, React Native</dd></div>
-                <div><dt>Version</dt><dd>6.2</dd></div>
-                <div><dt>Active users</dt><dd data-active-users>2,100+</dd></div>
-              </dl>
-            </li>
-          </ol>
-          <div class="act__progress"></div>
-          <a class="row" href="https://ukit-bordeaux.fr/" target="_blank" rel="noopener"><span>ukit-bordeaux.fr</span><span class="row__arrow">→</span></a>
-          <p class="credit act__data" aria-hidden="true"></p>
-        </div>
-      </div>
-    </article>
-
-    <article class="act act--laptop" id="tlperf">
-      <div class="act__back"><h2 class="act__title display">TLPerf</h2></div>
-      <div class="act__front">
-        <figure class="act__still"><img src="img/tlperf-page.webp" width="2848" height="4200" alt="Home page of tlperf.com" loading="lazy"></figure>
-        <div class="act__col">
-          <ol class="chapters">
-            <li class="chapter chapter--lead" data-at="-1,0.14"><p>A personal trainer's site, built to turn visitors into booked calls.</p></li>
-            <li class="chapter" data-at="0.14,0.66"><h3>Home</h3>
-              <p class="callout" data-rect="0.04,0.121,0.59,0.236" data-side="left">One promise, in the visitor's words</p>
-              <p class="callout callout--more" data-rect="0.04,0.312,0.23,0.337" data-side="left">One button: book a call</p></li>
-            <li class="chapter" data-at="0.66,0.9"><h3>The coach</h3>
-              <p class="callout" data-rect="0.47,0.514,0.79,0.613">The man behind it, by name</p>
-              <p class="callout callout--more" data-rect="0.47,0.738,0.91,0.775">The values he coaches by</p></li>
-            <li class="chapter chapter--facts" data-at="0.9,2">
-              <dl class="facts">
-                <div><dt>Client</dt><dd>Personal trainer</dd></div>
-                <div><dt>Scope</dt><dd>Design and code</dd></div>
-                <div><dt>Built with</dt><dd>Next.js, Tailwind</dd></div>
-                <div><dt>Status</dt><dd>Live</dd></div>
-              </dl>
-            </li>
-          </ol>
-          <div class="act__progress"></div>
-          <a class="row" href="https://www.tlperf.com/" target="_blank" rel="noopener"><span>tlperf.com</span><span class="row__arrow">→</span></a>
-          <p class="credit act__data" aria-hidden="true"></p>
-        </div>
-      </div>
-    </article>
-  </section>
-
-  <section class="system acts" id="system">
+  <section class="acts" id="system">
     <article class="act act--brain" id="klnos">
       <div class="act__back"><h2 class="act__title display">KLNOS</h2></div>
       <div class="brain-wrap" aria-hidden="true"><canvas class="brain" id="brain"></canvas></div>
       <div class="act__front">
         <div class="act__col">
           <ol class="chapters">
-            <li class="chapter chapter--lead" data-at="-1,0.1"><p>KLNOS, my own operating system: the cockpit my agents report to.</p><p class="chapter__gain">For a client, it means work that is checked before it ships, and a written reason behind every choice.</p></li>
-            <li class="chapter" data-at="0.1,0.28" data-kind="rule"><h3>9 rules</h3><p>One constitution, then a file per craft: design, writing, SQL, tests.</p></li>
-            <li class="chapter" data-at="0.28,0.46" data-kind="agent"><h3>3 agents</h3><p>One explores, one builds, one reviews with fresh eyes. 5 skills between them.</p></li>
-            <li class="chapter" data-at="0.46,0.62" data-kind="hook"><h3>4 hooks</h3><p>They report every session, fence the browser, and hold anything other people would see until I approve it.</p></li>
-            <li class="chapter" data-at="0.62,0.78" data-kind="note"><h3>108 notes</h3><p>What an agent learns is written down. 262 decisions on record.</p></li>
-            <li class="chapter" data-at="0.78,0.92" data-kind="project"><h3>559 assertions</h3><p>On the database alone. 375 test files cover the rest.</p></li>
+            <li class="chapter chapter--lead" data-at="-1,0.08"><p>The model is Claude, untouched. Everything around it is mine.</p><p class="chapter__gain">KLNOS is the app I run my agents from. For a client, it means constraints written down as rules, and every decision kept with its reason.</p></li>
+            <li class="chapter" data-at="0.08,0.23" data-kind="rule"><h3>15 of 105 rules</h3><p>A first agent reads the request and picks the rules that apply, fifteen at most, in about three seconds. An agent handed part of the work gets its own.</p></li>
+            <li class="chapter" data-at="0.23,0.36" data-kind="miss"><h3>54 past misses</h3><p>Half of the rules arrive with a mistake that really happened, and what to do instead.</p></li>
+            <li class="chapter" data-at="0.36,0.5" data-kind="lock"><h3>4 locks</h3><p>Paying, deleting for good, publishing in my name, writing to a stranger: a program holds these until I approve. Ten stopped so far. The rest goes through.</p></li>
+            <li class="chapter" data-at="0.5,0.63" data-kind="note"><h3>180 notes</h3><p>What was decided, what was ruled out, and why. One memory, shared by my two machines.</p></li>
+            <li class="chapter" data-at="0.63,0.78" data-kind="loop"><h3>Every Sunday</h3><p>An agent reads my week back. Two corrections with the same cause become a rule. First run: 27 December 2026.</p></li>
+            <li class="chapter" data-at="0.78,0.92" data-kind="agent"><h3>3 on their own</h3><p>One reads UKit’s messages, one sorts my mail and courses, one chats on Instagram. When nothing is new, none of them starts.</p></li>
             <li class="chapter chapter--facts" data-at="0.92,2">
               <dl class="facts">
-                <div><dt>Built with</dt><dd>Next.js, Supabase</dd></div>
-                <div><dt>Interfaces</dt><dd>Web app, REST API</dd></div>
-                <div><dt>Runs in</dt><dd>Bordeaux</dd></div>
+                <div><dt>The app</dt><dd>Next.js, Supabase</dd></div>
+                <div><dt>Its database</dt><dd>608 automated checks</dd></div>
+                <div><dt>Its code</dt><dd>381 test files</dd></div>
+                <div><dt>On record</dt><dd>311 decisions</dd></div>
               </dl>
             </li>
           </ol>
           <div class="act__progress"></div>
           <a class="row" href="supabase-audits/"><span>Supabase audits</span><span class="row__arrow">→</span></a>
-          <p class="credit act__plate">Each mark is a real file, hook or repository. The lines are drawn for this page.</p>
+          <p class="credit act__plate">One mark per rule, lock and note. Their places and the lines are drawn for this page.</p>
         </div>
       </div>
     </article>
   </section>
 
+  <section id="work">
+    <div class="count block">
+      <div class="label"><h2>What I build with it</h2><span>KAE Lab, Bordeaux</span></div>
+      <div class="count__grid">
+        <div class="count__figure display" role="img" aria-label="1,900+">
+          <span class="count__digits" aria-hidden="true">1,900</span><sup aria-hidden="true">+</sup>
+        </div>
+        <p class="count__text">active users of UKit, the companion app for students in Bordeaux, counted over the last two weeks.</p>
+      </div>
+      <ul class="tally">
+        <li><span class="tally__figure display">8,300</span><span class="tally__text">openings a day, on average, from 4 November to 29 December 2026.</span></li>
+        <li><span class="tally__figure display">10,000+</span><span class="tally__text">downloads, as Google Play shows them.</span></li>
+        <li><span class="tally__figure display">2012</span><span class="tally__text">the year a student started it. Two of us took it over in February 2026.</span></li>
+      </ul>
+    </div>
+
+    <div class="acts" id="work-acts">
+      <div class="stage-wrap" aria-hidden="true"><div class="stage-pin"><canvas class="stage" id="stage"></canvas><canvas class="finder" id="finder"></canvas></div></div>
+
+      <article class="act act--phone" id="ukit">
+        <div class="act__back"><h2 class="act__title display">UKit</h2></div>
+        <div class="act__front">
+          <figure class="act__still"><img src="img/ukit-screens.webp" width="4320" height="2337" alt="Four screens of the UKit app: its welcome page, timetable, campus and studies" loading="lazy"></figure>
+          <div class="act__col">
+            <ol class="chapters">
+              <li class="chapter chapter--lead" data-at="-1,0.1"><p>The whole campus in one app. I work on it with this system, and with one other student.</p></li>
+              <li class="chapter" data-at="0.1,0.35"><h3>Timetable</h3>
+                <p class="callout" data-rect="1,0.041,0.304,0.954,0.462">Every class of the week, readable offline</p>
+                <p class="callout callout--more" data-rect="1,0.676,0.135,0.948,0.173">By day or by week</p></li>
+              <li class="chapter" data-at="0.35,0.67"><h3>Campus</h3>
+                <p class="callout" data-rect="2,0.041,0.19,0.889,0.501">Canteens nearby, and when they open</p>
+                <p class="callout callout--more" data-rect="2,0.041,0.592,0.889,0.866">Libraries, and how far they are</p></li>
+              <li class="chapter" data-at="0.67,0.88"><h3>Studies</h3>
+                <p class="callout" data-rect="3,0.046,0.265,0.954,0.452">Homework, mail and documents, at a glance</p>
+                <p class="callout callout--more" data-rect="3,0.046,0.646,0.954,0.712">The university portal, one tap away</p></li>
+              <li class="chapter chapter--facts" data-at="0.88,2">
+                <dl class="facts">
+                  <div><dt>Platforms</dt><dd><a href="https://apps.apple.com/app/id1394708917" target="_blank" rel="noopener">iOS</a>, <a href="https://play.google.com/store/apps/details?id=com.bordeaux1.emplois" target="_blank" rel="noopener">Android</a></dd></div>
+                  <div><dt>Built with</dt><dd>Expo, React Native</dd></div>
+                  <div><dt>Version</dt><dd>6.4, <a href="https://github.com/KAE-Lab/UKit" target="_blank" rel="noopener">on GitHub</a></dd></div>
+                  <div><dt>User messages</dt><dd>Read by an agent</dd></div>
+                </dl>
+              </li>
+            </ol>
+            <div class="act__progress"></div>
+            <a class="row" href="https://ukit-bordeaux.fr/" target="_blank" rel="noopener"><span>ukit-bordeaux.fr</span><span class="row__arrow">→</span></a>
+            <p class="credit act__data" aria-hidden="true"></p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section class="services block" id="services">
     <div class="label"><h2>Services</h2><span>Available for freelance work</span></div>
     <ul class="services__list">
-      <li><a class="service" href="#contact"><span class="service__name">Apps and websites</span><span class="service__note">Designed, built and shipped by one person.</span><span class="service__arrow">→</span></a></li>
+      <li><a class="service" href="#contact"><span class="service__name">Apps and websites</span><span class="service__note">Designed, built and shipped by one person. Your constraints become written rules for the agents.</span><span class="service__arrow">→</span></a></li>
       <li><a class="service" href="supabase-audits/"><span class="service__name">Supabase security audits</span><span class="service__note">Proof that each user only reaches their own data.</span><span class="service__arrow">→</span></a></li>
     </ul>
     <p class="services__more"><span>Systems work, automation and the rest of the code</span><a href="https://github.com/kln-mltre" target="_blank" rel="noopener">GitHub →</a></p>
@@ -215,7 +247,7 @@
       </figure>
       <div class="about__main">
         <div class="about__notes">
-          <p>It is how I ship what used to take a team. I am a master's student in computer science at the University of Bordeaux, and I take a product from the first sketch to the store.</p>
+          <p>I am a master's student in computer science at the University of Bordeaux. I take apps all the way to the store, and I test the way I work as I would test code.</p>
           <p>Outside of code: weightlifting, at an advanced level, and a soft spot for design that takes a stand.</p>
         </div>
         <div class="call" id="contact">

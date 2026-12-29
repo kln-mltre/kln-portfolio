@@ -1,4 +1,4 @@
-// The path of the camera through each act of the work stage, and the pace it is travelled at.
+// The path of the camera through the act of the work stage, and the pace it is travelled at.
 //
 // A key is what the camera sees when the scroll is `at` (a fraction of the act). zoom: on the
 // object's fitted size. u, v: the point of the screen being looked at, across and down. fx, fy:
@@ -34,35 +34,9 @@ export const PHONE_KEYS = {
   ],
 };
 
-// For the laptop the point is on its screen (v: 1 is the hinge), whatever the page shows. The
-// camera waits for the lid to be most of the way up before it starts in.
-export const LAPTOP_KEYS = {
-  narrow: [
-    { at: 0, zoom: 1, u: 0.5, v: 1, fx: 0.5, fy: 0.55, ry: 0 },
-    { at: 0.24, zoom: 1, u: 0.5, v: 1, fx: 0.5, fy: 0.55, ry: 0 },
-    { at: 0.53, zoom: 1.9, u: 0.32, v: 0.45, fx: 0.5, fy: 0.36, ry: 0.09 },
-    { at: 0.79, zoom: 1.9, u: 0.62, v: 0.5, fx: 0.5, fy: 0.36, ry: -0.07 },
-    { at: 1, zoom: 1, u: 0.5, v: 1, fx: 0.5, fy: 0.55, ry: 0 },
-  ],
-  wide: [
-    { at: 0, zoom: 1, u: 0.5, v: 1, fx: 0.64, fy: 0.72, ry: -0.14 },
-    { at: 0.24, zoom: 1, u: 0.5, v: 1, fx: 0.64, fy: 0.72, ry: -0.14 },
-    { at: 0.53, zoom: 1.36, u: 0.42, v: 0.5, fx: 0.62, fy: 0.5, ry: -0.05 },
-    { at: 0.79, zoom: 1.3, u: 0.5, v: 0.5, fx: 0.57, fy: 0.5, ry: 0.03 },
-    { at: 1, zoom: 1, u: 0.5, v: 1, fx: 0.64, fy: 0.72, ry: -0.14 },
-  ],
-};
-
-// A move that has to start and to end inside the act (a lid, a swipe of the screen): it leaves
+// A move that has to start and to end inside the act (a swipe of the screen): it leaves
 // and arrives without a jolt, and at its fastest goes half as fast again as the scroll.
 export const soft = (t) => t * t * (3 - 2 * t);
-
-// A piece that comes up with the page and has to stop in its place: at the pace of the scroll
-// until the last stretch, where it slows down instead of hitting the stop.
-export const landing = (t, stretch = 0.35) => {
-  const left = 1 - t;
-  return 1 - (left < stretch ? (left * left) / (2 * stretch) : left - stretch / 2) / (1 - stretch / 2);
-};
 
 // The slope of each value at each key: zero where the value turns back, and otherwise weighted
 // towards the gentler of the two slopes around the key, which is what keeps the curve from

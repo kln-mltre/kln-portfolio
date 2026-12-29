@@ -5,7 +5,7 @@
 import { update } from './scroll.js';
 import { ARRIVED } from './cover.js';
 
-export async function initCapture({ params, cover, pages, stage, brain }) {
+export async function initCapture({ params, cover, pages, stage, field, brain }) {
   const root = document.documentElement;
   const figure = document.getElementById('shot');
 
@@ -14,7 +14,7 @@ export async function initCapture({ params, cover, pages, stage, brain }) {
   const loaded = document.readyState === 'complete'
     ? Promise.resolve()
     : new Promise((resolve) => { window.addEventListener('load', resolve, { once: true }); });
-  const [, , scene, plate] = await Promise.all([fonts, loaded, stage, brain]);
+  const [, , ...canvases] = await Promise.all([fonts, loaded, stage, field, brain]);
   update(true);
 
   // Two animation frames, or a short wait where the browser hands none out (a framed page under
@@ -32,8 +32,7 @@ export async function initCapture({ params, cover, pages, stage, brain }) {
     window.scrollTo(0, y);
     update(true);
     pages.flash(flashAt);
-    if (scene) scene.draw();
-    if (plate) plate.draw();
+    canvases.forEach((part) => { if (part) part.draw(); });
     await painted();
   }
 

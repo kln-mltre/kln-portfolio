@@ -1,4 +1,4 @@
-// Geometry helpers shared by the phone and the laptop.
+// Geometry and materials of the phone.
 import * as THREE from 'three';
 
 export function roundedRect(w, h, r) {
@@ -19,17 +19,15 @@ export function roundedRect(w, h, r) {
 
 // A slab with rounded corners and a chamfered rim, centred on the origin, facing +z.
 // The bevel grows the outline, so the shape is drawn inset by its size to keep w and h exact.
-// curve and steps: segments in each rounded corner and across the chamfer, for a small slab drawn
-// many times (a key) that never shows them at the size of the defaults.
-export function slab(w, h, depth, radius, bevel, { curve = 20, steps = 4 } = {}) {
+export function slab(w, h, depth, radius, bevel) {
   const shape = roundedRect(w - 2 * bevel, h - 2 * bevel, Math.max(radius - bevel, 0.001));
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: depth - 2 * bevel,
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: steps,
-    curveSegments: curve,
+    bevelSegments: 4,
+    curveSegments: 20,
   });
   geo.translate(0, 0, -(depth - 2 * bevel) / 2);
   return geo;
@@ -143,21 +141,4 @@ export function screenMaterial(texture, soft = texture) {
       }`,
     toneMapped: false,
   });
-}
-
-// A soft round pool of light, for a floor that only shows where light falls on it.
-export function poolTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const c = canvas.getContext('2d');
-  const fade = c.createRadialGradient(128, 128, 0, 128, 128, 128);
-  fade.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  fade.addColorStop(0.45, 'rgba(255, 255, 255, 0.34)');
-  fade.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  c.fillStyle = fade;
-  c.fillRect(0, 0, 256, 256);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
 }

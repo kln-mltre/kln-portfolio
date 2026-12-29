@@ -27,15 +27,18 @@ const acts = initActs({ reduced });
 
 start();
 
-// The two heavier parts arrive on their own: the page must be readable before them.
-// ?no3d shows the page as it stands without WebGL; ?mono keeps the two screens in black and white.
+// The heavier parts arrive on their own: the page must be readable before them.
+// ?no3d shows the page as it stands without WebGL; ?mono keeps the phone's screen in black and white.
 const stage = params.has('no3d')
   ? Promise.resolve(null)
   : import('./stage.js')
     .then((module) => module.initStage({ acts, still: capture, reduced, mono: params.has('mono') }))
     .catch(() => null);
+const field = import('./field.js')
+  .then((module) => module.initField({ acts, still: capture, reduced }))
+  .catch(() => null);
 const brain = import('./brain.js')
   .then((module) => module.initBrain({ acts, still: capture, reduced }))
   .catch(() => null);
 
-if (capture) import('./capture.js').then((module) => module.initCapture({ params, cover, pages, stage, brain }));
+if (capture) import('./capture.js').then((module) => module.initCapture({ params, cover, pages, stage, field, brain }));

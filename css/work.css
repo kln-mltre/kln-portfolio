@@ -1,19 +1,20 @@
-/* The pinned acts: UKit, TLPerf and KLNOS. Each holds the screen while the scroll runs through
+/* The pinned acts: the test, KLNOS and UKit. Each holds the screen while the scroll runs through
    it: a giant title behind, cut by the frame; an object in front of it; and the words, set on
    the four lines the bar gives the page (name, a step in, nav, contact) but never as one block:
-   each piece starts on a different line, at a different height. In the two work acts the piece
+   each piece starts on a different line, at a different height. In the UKit act the piece
    of screen a sentence is about lifts off the glass and the finder locks on it (js/finder.js). */
 .acts { position: relative; isolation: isolate; }
 
 /* The canvases stay put while their acts scroll by. Their wrappers span the acts without
    taking room in the flow. */
-.stage-wrap, .brain-wrap { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.stage-pin, .brain { position: sticky; top: 0; display: block; width: 100%; height: 100svh; }
+.stage-wrap, .field-wrap, .brain-wrap { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.stage-pin, .field, .brain { position: sticky; top: 0; display: block; width: 100%; height: 100svh; }
 .stage, .finder { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The finder draws each sentence in a band this tall, moved to its height (js/finder.js). */
 .finder { bottom: auto; height: 160px; visibility: hidden; will-change: transform; }
 
 .act { position: relative; height: 380svh; }
+.act--test { height: 400svh; }
 .act--brain { height: 480svh; }
 
 /* Two pinned layers per act, one behind the object and one in front of it. */
@@ -22,11 +23,17 @@
    they are carried a little ahead of it, so they do not go from still to full speed at once.
    The title moves inside its frame, which stays put: a title cut by the bottom of the screen
    shows more of itself, not the edge that cuts it. */
-.acts.is-live :is(.act__title, .act__front, .brain) { translate: 0 calc(var(--release, 0) * -1px); }
+.acts.is-live :is(.act__title, .act__front, .field, .brain) { translate: 0 calc(var(--release, 0) * -1px); }
 .acts.is-live .stage-pin { translate: 0 calc(var(--release-all, 0) * -1px); }
 .act__back { z-index: 1; overflow: hidden; }
 .act__front { z-index: 3; margin-top: -100svh; pointer-events: none; }
 .act__front a { pointer-events: auto; }
+/* The chapters lie on one another: only the links of the one being read can be pressed. */
+.acts.is-live .chapter:not(.is-on) a { pointer-events: none; }
+/* The phone leaves by itself, ahead of the page (js/stage.js): its canvas stays pinned for one
+   more screen, over the section that follows. */
+#work-acts .stage-wrap { bottom: -100svh; }
+#work-acts.is-live .stage-pin { translate: none; }
 
 .act__title {
   position: absolute;
@@ -39,8 +46,13 @@
   opacity: calc(0.2 + var(--lit, 1) * 0.8);
 }
 .act--phone { --title: 46vw; }
-.act--laptop { --title: 33vw; }
+.act--test { --title: 46vw; }
 .act--brain { --title: 30vw; }
+/* The figure of the test is what the act is about: it stays lit. Its two digits turn on reels
+   (js/field.js), like the frame counter of a camera. */
+.act--test .act__title { opacity: 1; line-height: 0.9; font-variant-numeric: lining-nums tabular-nums; }
+.act__digits { display: inline-flex; vertical-align: top; }
+.act__title sup { display: inline-block; font-size: 0.36em; line-height: 1; vertical-align: top; margin: 0.18em 0 0 0.06em; color: var(--red); }
 /* The plate is made of hairlines: its title steps further back than the others. */
 .act--brain .act__title { opacity: calc(0.06 + var(--lit, 1) * 0.5); }
 
@@ -82,8 +94,9 @@
 .chapter .callout { margin-top: 6px; max-width: 24ch; padding-left: 1.4em; text-indent: -1.4em; font-size: 21px; line-height: 1.18; color: var(--paper); }
 .callout--more { display: none; }
 /* The plate's chapters are headed by a figure, set large. */
-.act--brain .chapter h3 { font-size: 23px; line-height: 1.15; color: var(--paper); }
-/* What the system means for whoever hires him: said once, under its standfirst. */
+:is(.act--test, .act--brain) .chapter h3 { font-size: 23px; line-height: 1.15; color: var(--paper); }
+/* How to read the field, and what the system means for whoever hires him: said once, under the
+   standfirst. */
 .chapter .chapter__gain { margin-top: 10px; max-width: 34ch; padding-left: 1.4em; text-indent: -1.4em; font-size: 16px; line-height: 1.3; color: var(--mute); }
 /* The facts of an act, as a small sheet of two columns: label over value. */
 .chapter--facts .facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
@@ -100,7 +113,8 @@
 /* Until its canvas is running (no script, no WebGL), an act is not pinned: the capture stands
    in for the object and every chapter is simply written out. */
 .act__still { display: none; }
-.acts:not(.is-live) :is(.stage-wrap, .brain-wrap, .act__data) { display: none; }
+/* What tells how to read a drawing goes with the drawing. */
+.acts:not(.is-live) :is(.stage-wrap, .field-wrap, .brain-wrap, .act__data, .act__key, .act__plate) { display: none; }
 .acts:not(.is-live) .act { height: auto; padding: 60px var(--pad) 0; }
 .acts:not(.is-live) :is(.act__back, .act__front) { position: relative; height: auto; margin: 0; overflow: visible; }
 .acts:not(.is-live) .act__front::before { content: none; }
@@ -110,13 +124,21 @@
 .acts:not(.is-live) .act__still img { height: auto; }
 .acts:not(.is-live) .act--phone .act__still { width: 62%; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 30px; }
 .acts:not(.is-live) .act--phone .act__still img { width: 400%; max-width: none; }
-.acts:not(.is-live) .act--laptop .act__still { aspect-ratio: 16 / 10; overflow: hidden; }
 .acts:not(.is-live) .chapters { display: block; }
 .acts:not(.is-live) .chapter { opacity: 1; transform: none; padding: 10px 0 12px; border-top: 1px solid rgba(244, 241, 234, 0.3); }
 .acts:not(.is-live) .chapter--lead { border-top: 0; padding: 0 0 18px; }
 .acts:not(.is-live) .callout--more { display: block; }
 .acts:not(.is-live) .act__progress { display: none; }
 .acts:not(.is-live) .act__col .row { border-top: 1px solid var(--paper); margin-top: 16px; }
+
+/* A phone on its side: the figure and the words on the left half, the drawing on the right. */
+@media (max-width: 899px) and (orientation: landscape) {
+  :is(.act--test, .act--brain) { --title: min(24vw, 44svh); }
+  .acts.is-live :is(.act--test, .act--brain) .act__title { left: var(--pad); top: 5svh; transform: none; }
+  .acts.is-live :is(.act--test, .act--brain) .act__col { right: 48%; }
+  .acts.is-live :is(.act--test, .act--brain) .act__front::before { content: none; }
+  .acts.is-live :is(.act--test, .act--brain) :is(.act__plate, .chapter__gain) { display: none; }
+}
 
 @media (min-width: 900px) {
   .act__front::before { content: none; }
@@ -125,16 +147,19 @@
      photograph does. */
   .act__data { position: absolute; right: 15px; top: 50%; margin: 0; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); opacity: var(--show, 1); }
 
-  /* In the two work acts the column comes apart: each piece takes its own place in the frame.
+  /* In the UKit act the column comes apart: each piece takes its own place in the frame.
      The sentences about the screen are set beside their brackets by the finder, so the ones
      written here are kept for readers that do not see the canvas. */
-  .acts.is-live :is(.act--phone, .act--laptop) :is(.act__col, .chapters) { display: contents; }
-  .acts.is-live :is(.act--phone, .act--laptop) :is(.chapter, .act__progress, .row) { position: absolute; opacity: var(--show, 1); transform: none; }
-  .acts.is-live :is(.act--phone, .act--laptop) .chapter:not(.chapter--lead, .chapter--facts) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .acts.is-live .act--phone :is(.act__col, .chapters) { display: contents; }
+  .acts.is-live .act--phone :is(.chapter, .act__progress, .row) { position: absolute; opacity: var(--show, 1); transform: none; }
+  .acts.is-live .act--phone .chapter:not(.chapter--lead, .chapter--facts) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .chapter--lead p { max-width: none; padding-left: 1.5em; text-indent: -1.5em; font-size: 34px; line-height: 1.1; letter-spacing: -0.015em; }
   .chapter--facts .facts dt { font-size: 13px; }
-  .acts.is-live :is(.act--phone, .act--laptop) .row { border-top: 0; }
-  .acts.is-live :is(.act--phone, .act--laptop) .act__progress { margin: 0; }
+  .acts.is-live .act--phone .row { border-top: 0; }
+  .acts.is-live .act--phone .act__progress { margin: 0; }
+
+  /* Its facts are always on show here, so are their links. */
+  .acts.is-live .act--phone .chapter--facts a { pointer-events: auto; }
 
   /* UKit: the title at the foot, cut by the left edge and the frame; the phone right of centre,
      clear of its last letter (in the close-ups too); the standfirst a step in from the left,
@@ -147,56 +172,57 @@
   .acts.is-live .act--phone .act__progress { bottom: calc(3svh + 51px); }
   .acts.is-live .act--phone .row { bottom: 3svh; }
 
-  /* TLPerf: the title at the head, cut by the frame; the laptop low on the right; the
-     standfirst on the nav's line, beside the title; the link at the foot on the left, and the
-     facts above it, a step in. */
-  .act--laptop { --title: 25vw; }
-  .act--laptop .act__title { top: -3svh; left: calc(var(--pad) - 0.6vw); }
-  .acts.is-live .act--laptop .chapter--lead { left: calc(var(--pad) + 7 * var(--step)); top: 12svh; width: calc(4 * var(--step)); }
-  .acts.is-live .act--laptop .chapter--lead p { font-size: 30px; }
-  .acts.is-live .act--laptop .chapter--facts { left: calc(var(--pad) + 0.5 * var(--step)); bottom: 18svh; width: calc(2.6 * var(--step)); }
-  .acts.is-live .act--laptop :is(.act__progress, .row) { left: var(--pad); width: calc(2.4 * var(--step)); }
-  .acts.is-live .act--laptop .act__progress { bottom: calc(4svh + 51px); }
-  .acts.is-live .act--laptop .row { bottom: 4svh; }
+  /* The test and KLNOS: the same grammar, on a drawing. The chapter being read is on the first
+     line, the facts take its place once they have all been read, and the caption of the drawing
+     runs up the right-hand edge, where the UKit act reads out its shot. */
+  .acts.is-live :is(.act--test, .act--brain) :is(.act__col, .chapters) { display: contents; }
+  .acts.is-live :is(.act--test, .act--brain) :is(.chapter, .act__progress, .row, .act__plate) { position: absolute; }
+  .acts.is-live :is(.act--test, .act--brain) :is(.chapter--lead, .chapter--facts.is-on) { opacity: var(--show, 1); transform: none; }
+  .acts.is-live :is(.act--test, .act--brain) .chapter--lead p { margin: 0; padding-left: 1.5em; text-indent: -1.5em; font-size: 34px; }
+  .acts.is-live :is(.act--test, .act--brain) .chapter--lead .chapter__gain { margin-top: 18px; padding-left: 1.4em; text-indent: -1.4em; font-size: 19px; line-height: 1.3; letter-spacing: 0; }
+  .acts.is-live :is(.act--test, .act--brain) .chapter:not(.chapter--lead, .chapter--facts) { left: var(--pad); top: 44svh; width: var(--w3); }
+  :is(.act--test, .act--brain) .chapter h3 { font-size: 46px; line-height: 1; letter-spacing: -0.02em; }
+  :is(.act--test, .act--brain) .chapter p { margin-top: 10px; padding-left: 1.4em; text-indent: -1.4em; font-size: 19px; }
+  .acts.is-live :is(.act--test, .act--brain) .chapter--facts { left: var(--pad); top: 47svh; width: calc(3 * var(--step)); }
+  .acts.is-live :is(.act--test, .act--brain) :is(.act__progress, .row) { left: var(--pad); width: calc(2.4 * var(--step)); opacity: var(--show, 1); }
+  .acts.is-live :is(.act--test, .act--brain) .act__progress { bottom: calc(4svh + 51px); margin: 0; }
+  .acts.is-live :is(.act--test, .act--brain) .act__plate { right: 15px; top: 50%; margin: 0; max-width: none; white-space: nowrap; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); opacity: var(--show, 1); }
 
-  /* KLNOS: the same grammar, on the plate. The title at the foot on the right, cut by the
-     frame; the standfirst a step in from the left, high; the chapter being read on the first
-     line, lower; the facts a step and a half in, near the foot; the link at the foot; and the
-     plate's caption up the right-hand edge, where the work acts read out their shot. */
+  /* The test: the figure at the head on the left, cut by the frame; the standfirst on the nav's
+     line, beside it; the field low on the right. */
+  .act--test { --title: min(37vw, 62svh); }
+  .act--test .act__title { top: -5svh; left: calc(var(--pad) - 0.6vw); }
+  .acts.is-live .act--test .chapter--lead { left: calc(var(--pad) + 6 * var(--step)); top: 12svh; width: calc(4.6 * var(--step)); }
+  .acts.is-live .act--test .chapter:not(.chapter--lead, .chapter--facts) { top: 49svh; }
+  .acts.is-live .act--test .chapter--facts { top: 53svh; }
+
+  /* KLNOS: the title at the foot on the right, cut by the frame; the standfirst a step in from
+     the left, high; the link at the foot. */
   .act--brain { --title: 28vw; }
   .act--brain .act__title { top: auto; bottom: -5svh; left: auto; right: calc(var(--pad) - 0.8vw); }
-  .acts.is-live .act--brain :is(.act__col, .chapters) { display: contents; }
-  .acts.is-live .act--brain :is(.chapter, .act__progress, .row, .act__plate) { position: absolute; }
-  .acts.is-live .act--brain :is(.chapter--lead, .chapter--facts) { opacity: var(--show, 1); transform: none; }
   .acts.is-live .act--brain .chapter--lead { left: calc(var(--pad) + var(--step)); top: 16svh; width: calc(3.4 * var(--step)); }
-  .acts.is-live .act--brain .chapter--lead p { margin: 0; padding-left: 1.5em; text-indent: -1.5em; font-size: 34px; }
-  .acts.is-live .act--brain .chapter--lead .chapter__gain { margin-top: 18px; padding-left: 1.4em; text-indent: -1.4em; font-size: 19px; line-height: 1.3; letter-spacing: 0; }
-  .acts.is-live .act--brain .chapter:not(.chapter--lead, .chapter--facts) { left: var(--pad); top: 44svh; width: var(--w3); }
-  .act--brain .chapter h3 { font-size: 46px; line-height: 1; letter-spacing: -0.02em; }
-  .act--brain .chapter p { margin-top: 10px; padding-left: 1.4em; text-indent: -1.4em; font-size: 19px; }
-  .acts.is-live .act--brain .chapter--facts { left: calc(var(--pad) + 1.5 * var(--step)); bottom: 18svh; width: calc(2.6 * var(--step)); }
-  .acts.is-live .act--brain :is(.act__progress, .row) { left: var(--pad); width: calc(2.4 * var(--step)); opacity: var(--show, 1); }
-  .acts.is-live .act--brain .act__progress { bottom: calc(4svh + 51px); margin: 0; }
   .acts.is-live .act--brain .row { bottom: 4svh; border-top: 0; }
-  .acts.is-live .act--brain .act__plate { right: 15px; top: 50%; margin: 0; max-width: none; white-space: nowrap; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); opacity: var(--show, 1); }
 
   .acts:not(.is-live) .act { padding-top: 110px; }
   .acts:not(.is-live) .act--phone .act__still { width: 26%; }
-  .acts:not(.is-live) .act--laptop .act__still { width: 62%; }
 }
 
 /* Below 1200 px a step is narrow, and below 800 px of height the frame is short: at 34 px the
-   standfirsts of UKit and KLNOS ran to four or five lines and reached what is set under them
-   (the facts, the chapter being read), on common laptops too (1280 x 800, 1366 x 768). */
+   standfirsts ran to four or five lines and reached what is set under them (the facts, the
+   chapter being read), on common laptops too (1280 x 800, 1366 x 768). */
 @media (min-width: 900px) and (max-width: 1199px), (min-width: 900px) and (max-height: 800px) {
   .acts.is-live :is(.act--phone, .act--brain) .chapter--lead { width: calc(3.8 * var(--step)); }
-  .acts.is-live :is(.act--phone, .act--brain) .chapter--lead p { font-size: 28px; }
-  .acts.is-live .act--brain .chapter--lead .chapter__gain { font-size: 16px; }
+  .acts.is-live :is(.act--test, .act--phone, .act--brain) .chapter--lead p { font-size: 28px; }
+  .acts.is-live :is(.act--test, .act--brain) .chapter--lead .chapter__gain { font-size: 16px; }
   .acts.is-live .act--brain .chapter--lead { top: 12svh; }
-  .acts.is-live .act--brain .chapter:not(.chapter--lead, .chapter--facts) { width: calc(3.4 * var(--step)); }
-  .act--brain .chapter h3 { font-size: 38px; }
-  .act--brain .chapter p { font-size: 17px; }
-  .acts.is-live .act--brain :is(.act__progress, .row) { width: calc(3 * var(--step)); }
+  .acts.is-live :is(.act--test, .act--brain) .chapter:not(.chapter--lead, .chapter--facts) { width: calc(3.4 * var(--step)); }
+  :is(.act--test, .act--brain) .chapter h3 { font-size: 38px; }
+  :is(.act--test, .act--brain) .chapter p { font-size: 17px; }
+  .acts.is-live :is(.act--test, .act--brain) :is(.act__progress, .row) { width: calc(3 * var(--step)); }
+}
+/* Shorter still: only the standfirst of KLNOS fits over the chapter being read. */
+@media (min-width: 900px) and (max-height: 719px) {
+  .acts.is-live .act--brain .chapter__gain { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

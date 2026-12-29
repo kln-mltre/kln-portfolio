@@ -1,102 +1,118 @@
-// The KLNOS plate: the working system drawn as a graph, on a 2D canvas. It is built from the
-// real configuration: one mark per rule file, agent, skill, hook, note and repository. The marks
-// are real; where they sit and which lines join them is drawn for this page. It grows with the
-// scroll, and the kind of mark the current chapter is about is lit and named.
-import { update, span, easeOut, easeInOut } from './scroll.js';
+// The KLNOS plate: the working system drawn as a graph, on a 2D canvas, round the request it is
+// serving. One mark per rule, lock and note, as counted on 29 December 2026; where they sit and
+// which lines join them is drawn for this page. It grows with the scroll, and the kind of mark
+// the current chapter is about is lit and named.
+import { update, span, easeOut, easeInOut, lerp } from './scroll.js';
+import { seeded } from './seeded.js';
 
-const RULES = ['design', 'writing', 'documentation', 'SQL', 'TypeScript', 'Python', 'React Native', 'Next.js', 'tests'];
-const AGENTS = ['explorer', 'builder', 'reviewer'];
-const SKILLS = ['autonomy', 'lab', 'tools', 'recall', 'release'];
-const HOOKS = ['session bridge', 'browser guard', 'consent', 'plan approval'];
-const PROJECTS = ['KLNOS', 'UKit', 'TLPerf', 'Portfolio'];
-// Which projects a rule applies to, by the stack of each (indexes into PROJECTS).
-const APPLIES = {
-  design: [0, 1, 2, 3], writing: [0, 1, 2, 3], documentation: [0, 1, 2, 3], tests: [0, 1, 2, 3], TypeScript: [0, 1, 2, 3],
-  'React Native': [1], 'Next.js': [0, 2, 3], SQL: [0], Python: [],
-};
-const NOTES = 108;
-const NOTES_PER_PROJECT = 24;
+const RULES = 105;
+const MISSES = 54;             // the rules that come with a past mistake
+const PICKED = 15;             // the most a request is given
+const NOTES = 180;
+const LOCKS = ['pay', 'delete for good', 'publish in my name', 'write to a stranger'];
+const PROJECTS = ['KLNOS', 'UKit', 'Portfolio'];
+const ALONE = ['UKit’s messages', 'courses and mail', 'Instagram'];
+const NOTES_PER_PROJECT = 44;
+const LOOPS = 3;               // how many rules are shown being made, on Sunday
+// The band the rules stand in, and the fence the locks stand on, in graph radii.
+const BAND = [0.17, 0.6];
+const FENCE = 0.72;
 // The furthest a mark sits from the centre, in graph radii.
 const EXTENT = 1.26;
+// The plate is first seen from closer, by this much, on the request and its rules; the view then
+// draws back as the rest comes in.
+const CLOSE = 1.42;
 // Each mark drifts round its place by this much (graph radii), at these paces (radians per ms).
 const DRIFT = 0.011;
 const DRIFT_PACE = [0.00045, 0.00038];
 // At rest, the plate is drawn again once a mark may have moved this far, in device pixels.
 const QUARTER_PIXEL = 0.25;
 const TAU = Math.PI * 2;
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 // A mark of each kind: how big, what shape, how visible when its chapter is not being read.
 const LOOK = {
-  hub: { size: 3.4, shape: 'square', base: 1 },
-  rule: { size: 2.3, shape: 'square', base: 0.4 },
-  agent: { size: 4.6, shape: 'ring', base: 0.5 },
-  skill: { size: 2.1, shape: 'dot', base: 0.4 },
-  hook: { size: 3.1, shape: 'diamond', base: 0.42 },
-  project: { size: 4.8, shape: 'dot', base: 0.7 },
-  note: { size: 1.05, shape: 'dot', base: 0.3 },
+  hub: { size: 3.8, shape: 'square', base: 1 },
+  helper: { size: 4.2, shape: 'ring', base: 0.5 },
+  rule: { size: 1.9, shape: 'square', base: 0.32 },
+  lock: { size: 3.6, shape: 'diamond', base: 0.5 },
+  project: { size: 4.6, shape: 'dot', base: 0.7 },
+  note: { size: 1.1, shape: 'dot', base: 0.28 },
+  agent: { size: 6.5, shape: 'ring', base: 0.5 },
 };
-// Which chapter lights which kind (the chapters carry data-kind, see index.html).
-const CHAPTER = { hub: 'rule', rule: 'rule', agent: 'agent', skill: 'agent', hook: 'hook', project: 'project', note: 'note' };
 const PAPER = '244, 241, 234';
 const RED = '210, 27, 16';
 
-// The same numbers on every visit: the plate must not rearrange itself between two loads.
-function seeded(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // Positions are in graph radii round the centre; `born` is the point of the act (see js/acts.js)
-// at which a mark or a line appears.
-function build() {
+// at which a mark or a line appears; `kinds`, the chapters that light it.
+function build(windows) {
   const rnd = seeded(11);
   const nodes = [];
   const edges = [];
-  const add = (kind, label, degrees, radius, born) => {
-    const angle = (degrees * Math.PI) / 180;
-    nodes.push({ kind, label, x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, born, phase: rnd() * TAU });
+  const add = (kind, kinds, x, y, born, more = {}) => {
+    nodes.push({ kind, kinds, x, y, born, phase: rnd() * TAU, ...more });
     return nodes.length - 1;
   };
+  const polar = (degrees, radius) => [Math.cos((degrees * Math.PI) / 180) * radius, Math.sin((degrees * Math.PI) / 180) * radius];
   const link = (a, b, kinds, born) => edges.push({ a, b, kinds, born: born ?? Math.max(nodes[a].born, nodes[b].born) + 0.01 });
-  const jitter = (amount) => (rnd() - 0.5) * 2 * amount;
+  const opens = (kind) => windows[kind][0];
+  const half = (kind) => (windows[kind][0] + windows[kind][1]) / 2;
 
-  const hub = add('hub', 'constitution', 0, 0, -0.75);
-  const projects = PROJECTS.map((name, i) => {
-    const id = add('project', name, -38 + i * 90 + jitter(7), 1 + jitter(0.03), -0.6 + i * 0.09);
-    link(hub, id, ['project']);
-    return id;
+  const hub = add('hub', ['rule'], 0, 0, -0.75, { label: 'the request' });
+  const projects = PROJECTS.map((name, i) => add('project', [], ...polar(-52 + i * 120 + (rnd() - 0.5) * 12, 1), opens('miss') - 0.045 + i * 0.012, { label: name }));
+
+  // The rules, spread evenly over their band; they are there before the request picks any.
+  const rules = Array.from({ length: RULES }, (_, i) => {
+    const radius = Math.sqrt(lerp(BAND[0] ** 2, BAND[1] ** 2, (i + 0.5) / RULES)) + (rnd() - 0.5) * 0.02;
+    return add('rule', [], Math.cos(i * GOLDEN) * radius, Math.sin(i * GOLDEN) * radius, -0.45 + rnd() * 0.4);
   });
-  RULES.forEach((name, i) => {
-    const id = add('rule', name, 8 + i * 40 + jitter(5), 0.68 + jitter(0.035), 0.1 + i * 0.011);
-    link(hub, id, ['rule']);
-    APPLIES[name].forEach((p) => link(id, projects[p], ['rule', 'project'], nodes[id].born + 0.035));
+  const shuffled = rules.map((id) => [rnd(), id]).sort((a, b) => a[0] - b[0]).map(([, id]) => id);
+  const picked = shuffled.slice(0, PICKED);
+  picked.forEach((id, i) => {
+    nodes[id].kinds.push('rule');
+    link(hub, id, ['rule'], opens('rule') + i * 0.003);
   });
-  AGENTS.forEach((name, i) => link(hub, add('agent', name, -82 + i * 120, 0.2, 0.28 + i * 0.02), ['agent']));
-  // The skills sit between the agents (at least 12 degrees off each), or an agent's name, which
-  // runs outwards, lands on a skill's (reviewer was set on recall).
-  SKILLS.forEach((name, i) => link(hub, add('skill', name, -22 + i * 72 + jitter(6), 0.36 + jitter(0.02), 0.32 + i * 0.016), ['agent']));
-  HOOKS.forEach((name, i) => link(hub, add('hook', name, 28 + i * 90, 0.5, 0.46 + i * 0.022), ['hook']));
+  // An agent called for help stands apart from the request, with rules of its own: some of the
+  // same, most of them others.
+  const helper = add('helper', ['rule'], ...polar(158, 0.31), half('rule'), { label: 'a helper' });
+  link(hub, helper, ['rule'], half('rule'));
+  [...picked.slice(0, 3), ...shuffled.slice(PICKED, PICKED + 8)].forEach((id, i) => {
+    if (!nodes[id].kinds.includes('rule')) nodes[id].lateFrom = half('rule') + 0.012;
+    if (!nodes[id].kinds.includes('rule')) nodes[id].kinds.push('rule');
+    link(helper, id, ['rule'], half('rule') + 0.012 + i * 0.003);
+  });
+  // The rules that come with a past mistake: a ring round each, and a line to the project
+  // nearest to it.
+  const nearest = (id) => projects.reduce((best, p) => (Math.hypot(nodes[p].x - nodes[id].x, nodes[p].y - nodes[id].y) < Math.hypot(nodes[best].x - nodes[id].x, nodes[best].y - nodes[id].y) ? p : best));
+  rules.map((id) => [rnd(), id]).sort((a, b) => a[0] - b[0]).slice(0, MISSES).forEach(([, id], i) => {
+    nodes[id].kinds.push('miss');
+    nodes[id].ring = opens('miss') + (i / MISSES) * 0.05;
+    link(id, nearest(id), ['miss'], nodes[id].ring);
+  });
+  LOCKS.forEach((name, i) => add('lock', ['lock'], ...polar(-2 + i * 90, FENCE), opens('lock') + i * 0.02, { label: name }));
   // Notes gather round the project they belong to; the rest float between them.
+  const noteBorn = () => opens('note') - 0.01 + rnd() * 0.08;
   projects.forEach((project) => {
     for (let i = 0; i < NOTES_PER_PROJECT; i += 1) {
       const angle = rnd() * TAU;
-      const distance = 0.07 + rnd() ** 0.8 * 0.19;
-      nodes.push({ kind: 'note', x: nodes[project].x + Math.cos(angle) * distance, y: nodes[project].y + Math.sin(angle) * distance, born: 0.62 + rnd() * 0.11, phase: rnd() * TAU });
-      link(nodes.length - 1, project, ['note', 'project']);
+      const distance = 0.06 + rnd() ** 0.8 * 0.2;
+      const id = add('note', ['note'], nodes[project].x + Math.cos(angle) * distance, nodes[project].y + Math.sin(angle) * distance, noteBorn());
+      link(id, project, ['note']);
     }
   });
   for (let i = NOTES_PER_PROJECT * PROJECTS.length; i < NOTES; i += 1) {
-    const angle = rnd() * TAU;
-    const radius = 0.8 + rnd() * 0.36;
-    nodes.push({ kind: 'note', x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, born: 0.62 + rnd() * 0.11, phase: rnd() * TAU });
+    const [x, y] = polar(rnd() * 360, 0.82 + rnd() * 0.36);
+    add('note', ['note'], x, y, noteBorn());
   }
-  return { nodes, edges };
+  ALONE.forEach((name, i) => add('agent', ['agent'], ...polar(8 + i * 120, 0.98), opens('agent') + i * 0.022, { label: name }));
+
+  // On Sunday, two corrections with the same cause meet and make a rule.
+  const loops = shuffled.slice(-LOOPS).map((id, i) => {
+    nodes[id].kinds.push('loop');
+    const angle = Math.atan2(nodes[id].y, nodes[id].x);
+    return { id, late: i * 0.16, from: [-0.36, 0.3].map((aside) => [Math.cos(angle + aside) * 1.08, Math.sin(angle + aside) * 1.08]) };
+  });
+  return { nodes, edges, loops };
 }
 
 function mark(ctx, shape, x, y, s) {
@@ -115,23 +131,22 @@ function mark(ctx, shape, x, y, s) {
 // acts: where the scroll is in the act (js/acts.js).
 // still: capture mode, where nothing drifts and a frame is drawn on request.
 export function initBrain({ acts, still, reduced }) {
-  const section = document.getElementById('system');
   const act = document.getElementById('klnos');
   const canvas = document.getElementById('brain');
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   // From here the act is pinned (css/work.css); every measure below it has moved.
-  section.classList.add('is-live');
+  act.parentElement.classList.add('is-live');
   update(true);
 
-  const { nodes, edges } = build();
   // When each kind is the one being read, as fractions of the act.
   const windows = {};
   act.querySelectorAll('.chapter[data-kind]').forEach((el) => { windows[el.dataset.kind] = el.dataset.at.split(',').map(Number); });
   const lastChapter = Math.max(...Object.values(windows).map((w) => w[1]));
+  const { nodes, edges, loops } = build(windows);
 
   const wide = window.matchMedia('(min-width: 900px)');
-  const geo = { cx: 0, cy: 0, r: 100, dpr: 1, wide: false };
+  const geo = { cx: 0, cy: 0, r: 100, foot: 0, dpr: 1, wide: false };
   const state = { v: -1 };
   let dirty = true;
 
@@ -145,11 +160,17 @@ export function initBrain({ acts, still, reduced }) {
     geo.wide = wide.matches;
     // Wide: right of the column of words, which keeps the left-hand quarter; below 1200 px the
     // column takes more than its quarter, so the graph moves right and draws in a little, or
-    // Portfolio is named under the standfirst. Narrow: above the words.
+    // a project is named under the standfirst. Narrow: in the room left between the title (its
+    // foot is at 12svh and 0.23 of the width) and the words (255 px at the longest, css/work.css).
     const tight = geo.wide && w < 1200;
-    geo.cx = w * (geo.wide ? (tight ? 0.65 : 0.61) : 0.5);
-    geo.cy = h * (geo.wide ? 0.5 : 0.43);
-    geo.r = (geo.wide ? Math.min(w * (tight ? 0.3 : 0.34), h * 0.45) : Math.min(w * 0.47, h * 0.3)) / EXTENT;
+    // On a phone held on its side: on the right, clear of the words.
+    const flat = !geo.wide && w > h;
+    geo.cx = w * (geo.wide ? (tight ? 0.66 : 0.63) : flat ? 0.75 : 0.5);
+    const head = 0.12 * h + 0.23 * w;
+    const room = Math.max(h - 255 - head, 120);
+    geo.cy = geo.wide || flat ? h * 0.5 : head + room / 2;
+    geo.foot = geo.wide || flat ? h - 8 : head + room - 4;
+    geo.r = (geo.wide ? Math.min(w * (tight ? 0.3 : 0.34), h * 0.47) : flat ? Math.min(w * 0.24, h * 0.48) : Math.min(w * 0.49, room * 0.57)) / EXTENT;
     dirty = true;
   };
 
@@ -162,31 +183,36 @@ export function initBrain({ acts, still, reduced }) {
     const v = state.v;
     if (v <= -1 || v >= 2) return;
 
-    const grown = (born) => (reduced ? 1 : easeOut(span(v, born, born + 0.07)));
+    const grown = (born) => (reduced ? 1 : easeOut(span(v, born, born + 0.06)));
     const light = {};
     Object.entries(windows).forEach(([kind, [from, to]]) => {
       light[kind] = easeInOut(span(v, from - 0.015, from + 0.025)) * (1 - easeInOut(span(v, to - 0.015, to + 0.025)));
     });
+    const lightOf = (kinds) => kinds.reduce((most, kind) => Math.max(most, light[kind]), 0);
     // After the last chapter the whole plate is evenly lit.
     const rest = easeInOut(span(v, lastChapter - 0.015, lastChapter + 0.03));
     // The plate turns a little as the act goes by, and each mark drifts on its own.
-    const turn = reduced ? 0 : -0.3 + v * 0.62;
+    const turn = reduced ? 0 : -0.26 + v * 0.52;
     const cos = Math.cos(turn);
     const sin = Math.sin(turn);
     const drift = reduced || still ? 0 : DRIFT;
-    const at = nodes.map((n) => {
-      const x = n.x + Math.sin(time * DRIFT_PACE[0] + n.phase) * drift;
-      const y = n.y + Math.cos(time * DRIFT_PACE[1] + n.phase * 1.7) * drift;
-      return [geo.cx + (x * cos - y * sin) * geo.r, geo.cy + (x * sin + y * cos) * geo.r];
-    });
+    const r = geo.r * (reduced ? 1 : lerp(CLOSE, 1, easeInOut(span(v, windows.rule[0] + 0.03, windows.lock[0]))));
+    const place = (x, y) => [geo.cx + (x * cos - y * sin) * r, geo.cy + (x * sin + y * cos) * r];
+    const at = nodes.map((n) => place(
+      n.x + Math.sin(time * DRIFT_PACE[0] + n.phase) * drift,
+      n.y + Math.cos(time * DRIFT_PACE[1] + n.phase * 1.7) * drift,
+    ));
+    const small = geo.wide ? 1 : 0.8;
+    const ink = (colour, alpha) => `rgba(${colour}, ${alpha.toFixed(3)})`;
+    const ring = (x, y, radius) => { ctx.beginPath(); ctx.arc(x, y, radius, 0, TAU); ctx.stroke(); };
 
-    // The fence the hooks stand on, round the agents.
-    const fence = grown(windows.hook ? windows.hook[0] - 0.01 : 0);
+    // The fence the locks stand on, round everything an agent can do by itself.
+    const fence = grown(windows.lock[0] - 0.01);
     if (fence > 0) {
-      ctx.strokeStyle = `rgba(${PAPER}, ${((0.05 + (light.hook || 0) * 0.32 + rest * 0.07) * fence).toFixed(3)})`;
+      ctx.strokeStyle = ink(PAPER, (0.07 + light.lock * 0.4 + rest * 0.12) * fence);
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(geo.cx, geo.cy, 0.5 * geo.r, -Math.PI / 2, -Math.PI / 2 + TAU * fence);
+      ctx.arc(geo.cx, geo.cy, FENCE * r, -Math.PI / 2, -Math.PI / 2 + TAU * fence);
       ctx.stroke();
     }
 
@@ -194,59 +220,101 @@ export function initBrain({ acts, still, reduced }) {
     edges.forEach((edge) => {
       const p = grown(edge.born);
       if (p <= 0) return;
-      const lit = Math.max(...edge.kinds.map((kind) => light[kind] || 0));
-      const faint = nodes[edge.a].kind === 'note';
-      const alpha = faint ? 0.06 + lit * 0.2 + rest * 0.05 : 0.1 + lit * 0.38 + rest * 0.1;
+      const lit = lightOf(edge.kinds);
+      const alpha = edge.kinds[0] === 'rule' ? 0.07 + lit * 0.5 + rest * 0.16 : 0.045 + lit * 0.2 + rest * 0.06;
       const [ax, ay] = at[edge.a];
       const [bx, by] = at[edge.b];
-      ctx.strokeStyle = `rgba(${PAPER}, ${alpha.toFixed(3)})`;
+      ctx.strokeStyle = ink(PAPER, alpha);
       ctx.beginPath();
       ctx.moveTo(ax, ay);
       ctx.lineTo(ax + (bx - ax) * p, ay + (by - ay) * p);
       ctx.stroke();
     });
 
-    const small = geo.wide ? 1 : 0.86;
+    // Sunday: each pair of corrections leaves the edge of the plate and meets where the rule is.
+    const week = reduced ? 1 : span(v, windows.loop[0] - 0.01, windows.loop[1] - 0.045);
+    const made = loops.map(({ id, late, from }) => {
+      const p = easeInOut(span(week, late, late + 0.68));
+      if (light.loop > 0.01) {
+        const [tx, ty] = at[id];
+        from.forEach(([fx, fy]) => {
+          const [sx, sy] = place(fx, fy);
+          const [x, y] = [lerp(sx, tx, p), lerp(sy, ty, p)];
+          ctx.strokeStyle = ink(PAPER, 0.3 * light.loop);
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.fillStyle = ink(PAPER, light.loop);
+          mark(ctx, 'dot', x, y, 2.6 * small);
+        });
+      }
+      return [id, easeOut(span(p, 0.8, 1))];
+    });
+    const madeAt = new Map(made);
+
     nodes.forEach((node, index) => {
       const p = grown(node.born);
       if (p <= 0) return;
       const look = LOOK[node.kind];
-      const lit = light[CHAPTER[node.kind]] || 0;
+      // What a chapter lights, it lights once the scroll has got to it: the helper's rules after
+      // the helper, a new rule once its two corrections have met.
+      let lit = lightOf(node.kinds);
+      if (node.lateFrom && light.rule > 0) lit *= grown(node.lateFrom);
+      if (madeAt.has(index) && light.loop > 0) lit *= madeAt.get(index);
       const [x, y] = at[index];
-      const size = look.size * small * (0.5 + p * 0.5) * (1 + lit * 0.22);
-      const alpha = (look.base + (1 - look.base) * Math.max(lit, rest * 0.55)) * p;
-      const colour = node.kind === 'hub' ? RED : PAPER;
+      const size = look.size * small * (0.5 + p * 0.5) * (1 + lit * (node.kind === 'rule' ? 0.7 : 0.22));
+      const alpha = (look.base + (1 - look.base) * Math.max(lit, rest * 0.5)) * p;
       if (look.shape === 'ring') {
         // A ring is cut out of the lines that reach it, then drawn.
         ctx.fillStyle = '#0b0b0a';
         mark(ctx, 'dot', x, y, size);
-        ctx.strokeStyle = `rgba(${colour}, ${alpha.toFixed(3)})`;
+        ctx.strokeStyle = ink(PAPER, alpha);
         ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.arc(x, y, size, 0, TAU);
-        ctx.stroke();
+        ring(x, y, size);
+        ctx.lineWidth = 1;
       } else {
-        ctx.fillStyle = `rgba(${colour}, ${alpha.toFixed(3)})`;
+        ctx.fillStyle = ink(node.kind === 'hub' ? RED : PAPER, alpha);
         mark(ctx, look.shape, x, y, size);
       }
+      // The past mistake a rule comes with.
+      if (node.ring) {
+        const held = grown(node.ring);
+        if (held > 0) { ctx.strokeStyle = ink(PAPER, held * (0.1 + light.miss * 0.75 + rest * 0.16)); ring(x, y, 5.6 * small * lerp(1.7, 1, held)); }
+      }
+    });
 
-      // On a narrow screen the skills sit too close to the agents to be named as well.
-      if (!node.label || (node.kind === 'skill' && !geo.wide)) return;
-      // Projects keep their name; the other marks are named while their chapter is read.
-      const named = node.kind === 'project' ? p * (0.5 + 0.5 * Math.max(lit, rest)) : lit * p;
+    // The names, over every mark and line.
+    nodes.forEach((node, index) => {
+      const p = grown(node.born);
+      if (!node.label || p <= 0) return;
+      const [x, y] = at[index];
+      // Projects keep their name, except where other names are read round the plate; the other
+      // marks are named while their chapter is read.
+      const named = node.kind === 'project' ? p * (0.5 + 0.5 * Math.max(light.note, light.miss, rest)) * (1 - Math.max(light.lock, light.agent)) : lightOf(node.kinds) * p;
       if (named < 0.02) return;
       let dx = x - geo.cx;
       let dy = y - geo.cy;
       const length = Math.hypot(dx, dy);
       if (length < 1) { dx = 0.72; dy = -0.7; } else { dx /= length; dy /= length; }
-      const gap = size + 7;
-      ctx.font = node.kind === 'project'
-        ? `${geo.wide ? 15 : 13}px "Malartre Texte", Georgia, serif`
-        : `${geo.wide ? 12.5 : 11}px "Malartre Texte", Georgia, serif`;
+      const gap = LOOK[node.kind].size * small + 9;
+      ctx.font = `${node.kind === 'project' || node.kind === 'lock' || node.kind === 'agent' ? (geo.wide ? 15 : 13) : (geo.wide ? 13.5 : 12)}px "Malartre Texte", Georgia, serif`;
       ctx.textAlign = dx > 0.35 ? 'left' : dx < -0.35 ? 'right' : 'center';
       ctx.textBaseline = dy > 0.6 ? 'top' : dy < -0.6 ? 'bottom' : 'middle';
-      ctx.fillStyle = `rgba(${PAPER}, ${named.toFixed(3)})`;
-      ctx.fillText(node.label, x + dx * gap, y + dy * gap);
+      // The name stays inside the frame, and on the dark: the lines stop where it is written.
+      const width = ctx.measureText(node.label).width;
+      const left = { left: 0, right: -width, center: -width / 2 }[ctx.textAlign];
+      const edge = geo.wide ? 34 : 10;
+      const tx = Math.min(Math.max(x + dx * gap, edge - left), canvas.clientWidth - edge - width - left);
+      // Held back by the edge, it would run over its own mark: it goes under it.
+      const ty = Math.min(y + dy * gap + (Math.abs(tx - x - dx * gap) > 2 ? gap + 6 : 0), geo.foot);
+      ctx.lineWidth = 5;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = `rgba(11, 11, 10, ${(named * 0.9).toFixed(3)})`;
+      ctx.strokeText(node.label, tx, ty);
+      ctx.lineWidth = 1;
+      ctx.fillStyle = ink(PAPER, named);
+      ctx.fillText(node.label, tx, ty);
     });
   }
 
@@ -257,7 +325,7 @@ export function initBrain({ acts, still, reduced }) {
   // Draw when something changed; at rest, while the act is on screen, once the drift may have
   // moved a mark far enough to show. The marks drift a few pixels over many seconds: drawing
   // the whole plate every frame for it cost as much as everything else on the page at rest.
-  const drifted = (time) => (time - drawnAt) * Math.max(...DRIFT_PACE) * Math.SQRT2 * DRIFT * geo.r * geo.dpr;
+  const drifted = (time) => (time - drawnAt) * Math.max(...DRIFT_PACE) * Math.SQRT2 * DRIFT * geo.r * CLOSE * geo.dpr;
   let onScreen = false;
   new IntersectionObserver((entries) => { onScreen = entries[0].isIntersecting; }).observe(act);
   const loop = (time) => {
