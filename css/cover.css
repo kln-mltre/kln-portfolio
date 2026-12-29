@@ -124,7 +124,7 @@
   /* Set for 1440 px; narrower, they follow the width, so that the two corners keep their lines. */
   .cover__line { grid-column: 1 / span 3; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.2; max-width: 17ch; }
   .cover__proofs { grid-column: 10 / span 3; margin: 0; }
-  .cover__proofs .row { padding: 11px 0 13px; font-size: clamp(18px, 1.53vw, 22px); }
+  .cover__proofs .row { padding: 11px 0 13px; font-size: clamp(17px, 1.48vw, 22px); }
 }
 /* Below 1200 px three columns are too narrow for a proof on one line: it takes four, still
    ending under the contact button. */
