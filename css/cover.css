@@ -97,7 +97,7 @@
 .js .cover:not(.is-arrived) .cover__foot [data-in] { filter: blur(calc((1 - var(--k)) * 5px)); }
 .cover__line { max-width: 31ch; font-size: 19px; text-wrap: balance; }
 .cover__proofs { margin-top: 16px; }
-.cover__proofs .row { padding: 10px 0 12px; font-size: 20px; }
+.cover__proofs .row { gap: 8px; padding: 10px 0 12px; font-size: 20px; }
 .bar[data-in] { opacity: var(--k); }
 
 /* The smallest phones (320 px across): the foot of the cover was so tall that its sentence rose
