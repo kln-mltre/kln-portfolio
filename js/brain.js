@@ -189,6 +189,8 @@ export function initBrain({ acts, still, reduced }) {
     // The names stay under the title. The opening words stand higher than the chapters: on a
     // short screen the plate is first seen from less close, and higher, or it runs through them.
     geo.head = geo.wide || flat ? 0 : title.offsetTop + title.offsetHeight + 4;
+    // The lock at the head of the ring keeps the height of its name above it.
+    if (!geo.wide && !flat) geo.r = Math.min(geo.r, (geo.cy - geo.head - CAPS - 6) / FENCE);
     geo.open = { cy: geo.cy, close: CLOSE };
     if (!geo.wide && !flat) {
       const floor = words.offsetTop + lead.offsetTop - CLEAR;
