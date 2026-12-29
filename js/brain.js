@@ -22,6 +22,11 @@ const EXTENT = 1.26;
 // The plate is first seen from closer, by this much, on the request and its rules; the view then
 // draws back as the rest comes in.
 const CLOSE = 1.42;
+// What the plate and its names keep clear of the words round them, in pixels.
+const CLEAR = 14;
+// The line of a name, and how much of it the letters take.
+const LINE = 16;
+const CAPS = 12;
 // Each mark drifts round its place by this much (graph radii), at these paces (radians per ms).
 const DRIFT = 0.011;
 const DRIFT_PACE = [0.00045, 0.00038];
@@ -128,6 +133,13 @@ function mark(ctx, shape, x, y, s) {
   ctx.fill();
 }
 
+// A name in two lines, broken where the longer one is shortest.
+function halves(label) {
+  const words = label.split(' ');
+  const cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
+  return cuts.sort((a, b) => Math.max(...a.map((line) => line.length)) - Math.max(...b.map((line) => line.length)))[0] || [label];
+}
+
 // acts: where the scroll is in the act (js/acts.js).
 // still: capture mode, where nothing drifts and a frame is drawn on request.
 export function initBrain({ acts, still, reduced }) {
@@ -144,9 +156,12 @@ export function initBrain({ acts, still, reduced }) {
   act.querySelectorAll('.chapter[data-kind]').forEach((el) => { windows[el.dataset.kind] = el.dataset.at.split(',').map(Number); });
   const lastChapter = Math.max(...Object.values(windows).map((w) => w[1]));
   const { nodes, edges, loops } = build(windows);
+  const title = act.querySelector('.act__title');
+  const words = act.querySelector('.act__col');
+  const lead = act.querySelector('.chapter--lead');
 
   const wide = window.matchMedia('(min-width: 900px)');
-  const geo = { cx: 0, cy: 0, r: 100, foot: 0, dpr: 1, wide: false };
+  const geo = { cx: 0, cy: 0, r: 100, head: 0, foot: 0, open: { cy: 0, close: CLOSE }, dpr: 1, wide: false };
   const state = { v: -1 };
   let dirty = true;
 
@@ -171,6 +186,15 @@ export function initBrain({ acts, still, reduced }) {
     geo.cy = geo.wide || flat ? h * 0.5 : head + room / 2;
     geo.foot = geo.wide || flat ? h - 8 : head + room - 4;
     geo.r = (geo.wide ? Math.min(w * (tight ? 0.3 : 0.34), h * 0.47) : flat ? Math.min(w * 0.24, h * 0.48) : Math.min(w * 0.49, room * 0.57)) / EXTENT;
+    // The names stay under the title. The opening words stand higher than the chapters: on a
+    // short screen the plate is first seen from less close, and higher, or it runs through them.
+    geo.head = geo.wide || flat ? 0 : title.offsetTop + title.offsetHeight + 4;
+    geo.open = { cy: geo.cy, close: CLOSE };
+    if (!geo.wide && !flat) {
+      const floor = words.offsetTop + lead.offsetTop - CLEAR;
+      const reach = Math.min(BAND[1] * geo.r * CLOSE, (floor - geo.head) / 2);
+      geo.open = { cy: Math.min(geo.cy, floor - reach), close: reach / (BAND[1] * geo.r) };
+    }
     dirty = true;
   };
 
@@ -196,8 +220,10 @@ export function initBrain({ acts, still, reduced }) {
     const cos = Math.cos(turn);
     const sin = Math.sin(turn);
     const drift = reduced || still ? 0 : DRIFT;
-    const r = geo.r * (reduced ? 1 : lerp(CLOSE, 1, easeInOut(span(v, windows.rule[0] + 0.03, windows.lock[0]))));
-    const place = (x, y) => [geo.cx + (x * cos - y * sin) * r, geo.cy + (x * sin + y * cos) * r];
+    const back = reduced ? 1 : easeInOut(span(v, windows.rule[0] + 0.03, windows.lock[0]));
+    const r = geo.r * lerp(geo.open.close, 1, back);
+    const cy = lerp(geo.open.cy, geo.cy, back);
+    const place = (x, y) => [geo.cx + (x * cos - y * sin) * r, cy + (x * sin + y * cos) * r];
     const at = nodes.map((n) => place(
       n.x + Math.sin(time * DRIFT_PACE[0] + n.phase) * drift,
       n.y + Math.cos(time * DRIFT_PACE[1] + n.phase * 1.7) * drift,
@@ -212,7 +238,7 @@ export function initBrain({ acts, still, reduced }) {
       ctx.strokeStyle = ink(PAPER, (0.07 + light.lock * 0.4 + rest * 0.12) * fence);
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(geo.cx, geo.cy, FENCE * r, -Math.PI / 2, -Math.PI / 2 + TAU * fence);
+      ctx.arc(geo.cx, cy, FENCE * r, -Math.PI / 2, -Math.PI / 2 + TAU * fence);
       ctx.stroke();
     }
 
@@ -294,7 +320,7 @@ export function initBrain({ acts, still, reduced }) {
       const named = node.kind === 'project' ? p * (0.5 + 0.5 * Math.max(light.note, light.miss, rest)) * (1 - Math.max(light.lock, light.agent)) : lightOf(node.kinds) * p;
       if (named < 0.02) return;
       let dx = x - geo.cx;
-      let dy = y - geo.cy;
+      let dy = y - cy;
       const length = Math.hypot(dx, dy);
       if (length < 1) { dx = 0.72; dy = -0.7; } else { dx /= length; dy /= length; }
       const gap = LOOK[node.kind].size * small + 9;
@@ -302,19 +328,36 @@ export function initBrain({ acts, still, reduced }) {
       ctx.textAlign = dx > 0.35 ? 'left' : dx < -0.35 ? 'right' : 'center';
       ctx.textBaseline = dy > 0.6 ? 'top' : dy < -0.6 ? 'bottom' : 'middle';
       // The name stays inside the frame, and on the dark: the lines stop where it is written.
-      const width = ctx.measureText(node.label).width;
-      const left = { left: 0, right: -width, center: -width / 2 }[ctx.textAlign];
-      const edge = geo.wide ? 34 : 10;
-      const tx = Math.min(Math.max(x + dx * gap, edge - left), canvas.clientWidth - edge - width - left);
-      // Held back by the edge, it would run over its own mark: it goes under it.
-      const ty = Math.min(y + dy * gap + (Math.abs(tx - x - dx * gap) > 2 ? gap + 6 : 0), geo.foot);
+      const widthOf = (lines) => Math.max(...lines.map((line) => ctx.measureText(line).width));
+      const shift = { left: 0, right: -1, center: -0.5 };
+      const [least, most] = geo.wide ? [34, canvas.clientWidth - 42] : [10, canvas.clientWidth - 10];
+      const fits = (lines, tx) => tx + shift[ctx.textAlign] * widthOf(lines) >= least && tx + (1 + shift[ctx.textAlign]) * widthOf(lines) <= most;
+      let lines = [node.label];
+      let tx = x + dx * gap;
+      let ty = y + dy * gap;
+      // Under the title, a name that would reach it is set closer to its mark, or beside it.
+      if (ctx.textBaseline === 'bottom') ty = Math.min(Math.max(ty, geo.head + CAPS), y - 5);
+      if (ty - (ctx.textBaseline === 'bottom' ? CAPS - 5 : LINE / 2) < geo.head) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        tx = x + gap;
+        ty = Math.max(y, geo.head + LINE / 2);
+      }
+      // Too long for the room beside its mark, it breaks in two lines, the first level with it.
+      if (!fits(lines, tx)) lines = halves(node.label);
+      const width = widthOf(lines);
+      // Still held back by the edge, it would run over its own mark: it goes under it.
+      const held = Math.min(Math.max(tx, least - shift[ctx.textAlign] * width), most - (1 + shift[ctx.textAlign]) * width);
+      if (Math.abs(held - tx) > 2) ty += gap + 6;
+      tx = held;
+      ty = Math.min(ty, geo.foot - (lines.length - 1) * LINE);
       ctx.lineWidth = 5;
       ctx.lineJoin = 'round';
       ctx.strokeStyle = `rgba(11, 11, 10, ${(named * 0.9).toFixed(3)})`;
-      ctx.strokeText(node.label, tx, ty);
+      lines.forEach((line, i) => ctx.strokeText(line, tx, ty + i * LINE));
       ctx.lineWidth = 1;
       ctx.fillStyle = ink(PAPER, named);
-      ctx.fillText(node.label, tx, ty);
+      lines.forEach((line, i) => ctx.fillText(line, tx, ty + i * LINE));
     });
   }
 
@@ -336,5 +379,5 @@ export function initBrain({ acts, still, reduced }) {
 
   // The labels are type: the plate is ready once their face is in.
   const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-  return fonts.then(() => { dirty = true; return { draw: () => draw(0) }; });
+  return fonts.then(() => { resize(); return { draw: () => draw(0) }; });
 }
